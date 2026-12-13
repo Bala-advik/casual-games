@@ -1,0 +1,453 @@
+/* Scoped Grandmaster Club luxury styles for Play Chess inside Casual Games */
+
+.chess-game-root {
+  font-family: var(--font-sans, 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  color-scheme: dark;
+  letter-spacing: -0.01em;
+  background-color: #0b0f19;
+  color: #f3f0e8;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.chess-game-root .chess-font-display {
+  font-family: var(--font-display, 'Playfair Display', Georgia, serif);
+}
+
+.chess-game-root .chess-font-regal {
+  font-family: var(--font-regal, 'Cinzel', Georgia, serif);
+}
+
+.chess-game-root .font-mono {
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Warm champagne-gold metallic gradient text */
+.chess-game-root .chess-gold-text {
+  background: linear-gradient(135deg, #fff6d6 0%, #f5c563 48%, #d49b35 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Grandmaster Club atmospheric backdrop */
+.chess-game-root.chess-club-bg {
+  background-color: #0b0f19;
+  background-image:
+    radial-gradient(ellipse 62% 55% at 35% 42%, rgba(212, 163, 73, 0.13), transparent 68%),
+    radial-gradient(ellipse 46% 42% at 80% 18%, rgba(16, 185, 129, 0.08), transparent 60%),
+    radial-gradient(ellipse 75% 58% at 50% 105%, rgba(30, 41, 78, 0.45), transparent 72%),
+    linear-gradient(180deg, #0c111e 0%, #090d16 55%, #070a12 100%);
+}
+
+/* Elevated Glass Header */
+.chess-game-root .chess-navbar {
+  background: linear-gradient(180deg, rgba(17, 22, 35, 0.94) 0%, rgba(12, 16, 27, 0.92) 100%);
+  border-bottom: 1px solid rgba(245, 197, 99, 0.16);
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.48), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(14px);
+}
+
+/* Elevated Grandmaster Side/Modal Panel */
+.chess-game-root .chess-panel {
+  background: linear-gradient(180deg, rgba(22, 27, 38, 0.92) 0%, rgba(14, 18, 28, 0.96) 100%);
+  border: 1px solid rgba(245, 197, 99, 0.18);
+  box-shadow:
+    0 24px 56px -12px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(12px);
+}
+
+/* Deep Inset Well */
+.chess-game-root .chess-well {
+  background: rgba(10, 14, 23, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.42);
+}
+
+/* Player Bar Surfaces */
+.chess-game-root .chess-player-bar {
+  background: linear-gradient(180deg, rgba(24, 30, 44, 0.88) 0%, rgba(16, 20, 31, 0.94) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.chess-game-root .chess-player-bar-active {
+  background: linear-gradient(180deg, rgba(31, 38, 54, 0.95) 0%, rgba(19, 25, 38, 0.96) 100%);
+  border: 1px solid rgba(245, 197, 99, 0.58);
+  box-shadow:
+    0 12px 28px -8px rgba(0, 0, 0, 0.68),
+    0 0 22px -6px rgba(245, 197, 99, 0.25),
+    inset 0 1px 0 rgba(255, 243, 199, 0.16);
+}
+
+/* Inlaid Chessboard Bezel Frame */
+.chess-game-root .chess-board-bezel {
+  padding: 5px;
+  border-radius: 0.9rem;
+  background: linear-gradient(145deg, rgba(64, 52, 36, 0.95) 0%, rgba(24, 22, 26, 0.98) 52%, rgba(44, 36, 26, 0.95) 100%);
+  border: 1px solid rgba(245, 197, 99, 0.34);
+  box-shadow:
+    0 28px 65px -12px rgba(0, 0, 0, 0.85),
+    0 0 36px -10px rgba(212, 163, 73, 0.18),
+    inset 0 1px 0 rgba(255, 243, 199, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+}
+
+@media (min-width: 640px) {
+  .chess-game-root .chess-board-bezel {
+    padding: 7px;
+    border-radius: 1rem;
+  }
+}
+
+/* Framed Glass Eval Gauge */
+.chess-game-root .chess-eval-frame {
+  border: 1px solid rgba(245, 197, 99, 0.25);
+  box-shadow:
+    0 14px 32px -8px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Tactile Gold Primary CTA */
+.chess-game-root .chess-cta-primary {
+  background: linear-gradient(135deg, #2b8a57 0%, #1f6f46 55%, #195b39 100%);
+  border: 1px solid rgba(110, 231, 183, 0.32);
+  box-shadow:
+    0 10px 22px -6px rgba(16, 185, 129, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.chess-game-root .chess-cta-primary:hover {
+  background: linear-gradient(135deg, #349f66 0%, #258052 55%, #1d6942 100%);
+  box-shadow:
+    0 14px 26px -6px rgba(16, 185, 129, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Custom sleek dark scrollbars scoped to Chess */
+.chess-game-root * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 197, 99, 0.22) transparent;
+}
+
+.chess-game-root *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.chess-game-root *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chess-game-root *::-webkit-scrollbar-thumb {
+  background-color: rgba(245, 197, 99, 0.2);
+  border-radius: 9999px;
+}
+
+.chess-game-root *::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(245, 197, 99, 0.38);
+}
+
+/* Accessible focus outlines scoped to Chess */
+.chess-game-root :focus-visible {
+  outline: 2px solid #f5c563;
+  outline-offset: 2px;
+}
+
+/* Keyframes */
+@keyframes chessPieceHop {
+  0% {
+    transform: scale(1);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+  }
+  45% {
+    transform: scale(1.13) translateY(-3px);
+    filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.42));
+  }
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+  }
+}
+
+@keyframes chessDotPop {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes chessCaptureGhost {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  30% {
+    transform: scale(1.18);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+}
+
+@keyframes chessCaptureRipple {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+@keyframes chessCheckPulse {
+  0%, 100% {
+    opacity: 0.94;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes chessFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes chessModalPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes chessIllegalShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes chessUrgentClockPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+    background-color: rgba(153, 27, 27, 0.94);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+    background-color: rgba(220, 38, 38, 0.96);
+  }
+}
+
+@keyframes chessBadgePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) translateY(-2px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.16) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes chessSpeechFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(3px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes chessVictoryPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) translateY(20px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.03) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes chessTrophyFloat {
+  0%, 100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) scale(1.05) rotate(2deg);
+  }
+}
+
+@keyframes chessRadiantSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes confettiBurst {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.4);
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes chessSparkle {
+  0%, 100% {
+    transform: scale(0.3) rotate(0deg);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.2) rotate(45deg);
+    opacity: 1;
+  }
+}
+
+/* Animation utilities scoped to Chess */
+.chess-game-root .animate-piece-hop {
+  animation: chessPieceHop 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chess-game-root .animate-dot-pop {
+  animation: chessDotPop 180ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.chess-game-root .animate-capture-ghost {
+  animation: chessCaptureGhost 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.chess-game-root .animate-capture-ripple {
+  animation: chessCaptureRipple 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.chess-game-root .animate-check-pulse {
+  animation: chessCheckPulse 1.6s ease-in-out infinite;
+}
+
+.chess-game-root .animate-fade-in,
+.chess-game-root .animate-in.fade-in {
+  animation: chessFadeIn 180ms ease-out forwards;
+}
+
+.chess-game-root .animate-modal-pop {
+  animation: chessModalPop 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.chess-game-root .animate-illegal-shake {
+  animation: chessIllegalShake 320ms ease-in-out;
+}
+
+.chess-game-root .animate-urgent-pulse {
+  animation: chessUrgentClockPulse 1s ease-in-out infinite;
+}
+
+.chess-game-root .animate-badge-pop {
+  animation: chessBadgePop 260ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.chess-game-root .animate-speech-in {
+  animation: chessSpeechFadeIn 220ms ease-out forwards;
+}
+
+.chess-game-root .animate-victory-pop {
+  animation: chessVictoryPopIn 400ms cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+}
+
+.chess-game-root .animate-trophy-float {
+  animation: chessTrophyFloat 2.6s ease-in-out infinite;
+}
+
+.chess-game-root .animate-radiant-spin {
+  animation: chessRadiantSpin 20s linear infinite;
+}
+
+.chess-game-root .animate-sparkle {
+  animation: chessSparkle 1.8s ease-in-out infinite;
+}
+
+/* Suppress piece slide transition for a single frame during instant board flip */
+.chess-game-root .board-flipping .chess-piece-mover {
+  transition: none !important;
+}
+
+/* Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .chess-game-root .animate-piece-hop,
+  .chess-game-root .animate-dot-pop,
+  .chess-game-root .animate-capture-ghost,
+  .chess-game-root .animate-capture-ripple,
+  .chess-game-root .animate-check-pulse,
+  .chess-game-root .animate-fade-in,
+  .chess-game-root .animate-in.fade-in,
+  .chess-game-root .animate-modal-pop,
+  .chess-game-root .animate-illegal-shake,
+  .chess-game-root .animate-urgent-pulse,
+  .chess-game-root .animate-badge-pop,
+  .chess-game-root .animate-speech-in,
+  .chess-game-root .animate-victory-pop,
+  .chess-game-root .animate-trophy-float,
+  .chess-game-root .animate-radiant-spin,
+  .chess-game-root .animate-sparkle {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .chess-game-root * {
+    scroll-behavior: auto !important;
+  }
+}

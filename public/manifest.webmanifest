@@ -1,0 +1,17 @@
+{
+  "name": "Casual Games — Sudoku, Card Clash & Chess",
+  "short_name": "Casual Games",
+  "description": "Play Sudoku (Classic, Irregular, Ice Breaker, Mini & Daily Challenges), Card Clash (Royal Sequence & Rummy Lite with AI & P2P multiplayer), and Play Chess with Stockfish AI.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07162d",
+  "theme_color": "#07162d",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

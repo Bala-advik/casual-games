@@ -1,0 +1,1057 @@
+/* CardClash — Scoped Design System & Table CSS for Casual Games */
+
+/* ==========================================================================
+   Theme Tokens & Typography Variables (Scoped to .card-game-root)
+   ========================================================================== */
+.card-game-root,
+.card-game-root[data-table-theme='emerald'] {
+  --felt-center: #146c4a;
+  --felt-mid: #0a3b29;
+  --felt-edge: #031911;
+  --rail-color: #3a1f10;
+  --rail-highlight: #9a6534;
+  --accent-gold: #f5c563;
+  --accent-champagne: #fde68a;
+  --accent-glow: rgba(245, 197, 99, 0.38);
+  --table-spotlight: rgba(52, 211, 153, 0.2);
+  --surface-bg: #040d0a;
+  --glass-bg: rgba(7, 17, 15, 0.84);
+  --glass-border: rgba(245, 197, 99, 0.22);
+
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-regal: 'Cinzel', 'Playfair Display', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --card-w: 54px;
+  --card-h: 81px;
+  --hand-max-w: 94vw;
+  --card-ideal-ratio: 0.48;
+}
+
+.card-game-root[data-table-theme='royal-navy'] {
+  --felt-center: #1a4b8c;
+  --felt-mid: #0d2750;
+  --felt-edge: #040e22;
+  --rail-color: #2b1a24;
+  --rail-highlight: #80586e;
+  --accent-gold: #f6cd6c;
+  --accent-champagne: #fef08a;
+  --accent-glow: rgba(96, 165, 250, 0.4);
+  --table-spotlight: rgba(96, 165, 250, 0.22);
+  --surface-bg: #040914;
+  --glass-bg: rgba(8, 15, 30, 0.86);
+  --glass-border: rgba(246, 205, 108, 0.24);
+}
+
+.card-game-root[data-table-theme='crimson-velvet'] {
+  --felt-center: #8f1b34;
+  --felt-mid: #500d1d;
+  --felt-edge: #21040b;
+  --rail-color: #361712;
+  --rail-highlight: #964e39;
+  --accent-gold: #f7cc64;
+  --accent-champagne: #fef3c7;
+  --accent-glow: rgba(251, 191, 36, 0.4);
+  --table-spotlight: rgba(251, 113, 133, 0.2);
+  --surface-bg: #110407;
+  --glass-bg: rgba(22, 7, 12, 0.86);
+  --glass-border: rgba(247, 204, 100, 0.25);
+}
+
+.card-game-root[data-table-theme='obsidian-gold'] {
+  --felt-center: #252b36;
+  --felt-mid: #141820;
+  --felt-edge: #07090d;
+  --rail-color: #2c2315;
+  --rail-highlight: #a88336;
+  --accent-gold: #facc15;
+  --accent-champagne: #fef08a;
+  --accent-glow: rgba(250, 204, 21, 0.44);
+  --table-spotlight: rgba(250, 204, 21, 0.14);
+  --surface-bg: #050608;
+  --glass-bg: rgba(12, 14, 19, 0.88);
+  --glass-border: rgba(250, 204, 21, 0.26);
+}
+
+/* ==========================================================================
+   Root Container & Accessible Focus Rings
+   ========================================================================== */
+.card-game-root {
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  max-width: 100vw;
+  overflow: hidden;
+  background-color: var(--surface-bg, #06110d);
+  color: #f8fafc;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.card-game-root .font-display {
+  font-family: var(--font-display);
+}
+
+.card-game-root .font-regal {
+  font-family: var(--font-regal);
+}
+
+.card-game-root .font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-game-root .font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Warm Gold-Champagne Metallic Gradient Text */
+.card-game-root .text-gold-metallic {
+  background: linear-gradient(135deg, #fffbeb 0%, #fde68a 28%, #f5c563 58%, #d99b26 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Luxury Dark-Glass Panel with Top-Edge Light Highlight & Gold Hairline */
+.card-game-root .luxury-glass {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--glass-bg, rgba(7, 17, 15, 0.86)) 96%, rgba(255, 255, 255, 0.04)) 0%, var(--glass-bg, rgba(7, 17, 15, 0.9)) 100%);
+  border: 1px solid var(--glass-border, rgba(245, 197, 99, 0.22));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 14px 36px -10px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(14px);
+}
+
+/* Inlaid Casino Felt Pile Frame (Draw Deck & Discard Slot) */
+.card-game-root .pile-frame {
+  padding: 5px;
+  border-radius: 15px;
+  background: rgba(2, 10, 8, 0.32);
+  border: 1px solid color-mix(in srgb, var(--accent-gold, #f5c563) 26%, transparent);
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Tactile Shimmering Primary CTA */
+.card-game-root .luxury-cta {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 10px 26px -6px rgba(16, 185, 129, 0.48),
+    0 0 0 1px rgba(254, 243, 199, 0.25);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.card-game-root .luxury-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.34) 48%,
+    transparent 72%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-game-root .luxury-cta:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.58),
+      0 14px 32px -6px rgba(16, 185, 129, 0.62),
+      0 0 20px rgba(245, 197, 99, 0.24);
+  }
+
+  .card-game-root .luxury-cta:hover::after {
+    transform: translateX(120%);
+  }
+}
+
+.card-game-root :where(button, [role='button'], a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2.5px solid var(--accent-gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.85), 0 0 0 6px var(--accent-glow);
+}
+
+/* ==========================================================================
+   Utility Classes
+   ========================================================================== */
+.card-game-root .scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.card-game-root .scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   Keyframes & Animation Utilities
+   ========================================================================== */
+@keyframes cg-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-game-root .animate-fade-in {
+  animation: cg-fade-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cg-fade-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.card-game-root .animate-fade-in-right {
+  animation: cg-fade-in-right 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cg-bounce-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.card-game-root .animate-bounce-slow {
+  animation: cg-bounce-slow 2.6s ease-in-out infinite;
+}
+
+@keyframes cg-deal-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-42px) scale(0.76) rotate(-6deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(3px) scale(1.02) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+.card-game-root .animate-deal-in {
+  animation: cg-deal-in 0.38s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  animation-delay: var(--deal-delay, calc(var(--deal-index, 0) * 32ms));
+}
+
+@keyframes cg-card-pop {
+  0% {
+    transform: scale(0.84) translateY(14px);
+    opacity: 0.35;
+  }
+  60% {
+    transform: scale(1.06) translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.card-game-root .animate-card-pop {
+  animation: cg-card-pop 0.32s cubic-bezier(0.18, 0.89, 0.32, 1.28) backwards;
+}
+
+@keyframes cg-confetti-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--confetti-drift, 32px), 108vh, 0) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+.card-game-root .animate-confetti-fall {
+  animation: cg-confetti-fall var(--confetti-duration, 3.6s) linear var(--confetti-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes cg-pulse-turn {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--accent-glow), 0 0 14px var(--accent-glow);
+  }
+  50% {
+    box-shadow: 0 0 0 6px transparent, 0 0 24px var(--accent-gold);
+  }
+}
+
+.card-game-root .animate-pulse-turn {
+  animation: cg-pulse-turn 1.9s ease-in-out infinite;
+}
+
+@keyframes cg-wild-shimmer-sweep {
+  0% {
+    background-position: -180% 0;
+  }
+  100% {
+    background-position: 180% 0;
+  }
+}
+
+.card-game-root .animate-shimmer {
+  background-size: 220% 100%;
+  animation: cg-wild-shimmer-sweep 2.8s linear infinite;
+}
+
+@keyframes cg-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.card-game-root .animate-toast-in {
+  animation: cg-toast-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ==========================================================================
+   Casino Felt Table Surface, Grain Texture, Spotlight & Wood/Brass Rail
+   ========================================================================== */
+.card-game-root .table-felt,
+.card-game-root .table-felt-surface {
+  position: relative;
+  background-color: var(--felt-mid);
+  background-image:
+    radial-gradient(ellipse 62% 48% at 50% 38%, var(--table-spotlight) 0%, transparent 72%),
+    radial-gradient(ellipse 96% 90% at 50% 45%, var(--felt-center) 0%, var(--felt-mid) 52%, var(--felt-edge) 100%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(255, 255, 255, 0.014) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  border: 3px solid var(--rail-color);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--accent-gold) 44%, transparent),
+    inset 0 12px 44px rgba(0, 0, 0, 0.78),
+    inset 0 -14px 36px rgba(0, 0, 0, 0.65),
+    0 0 0 1px color-mix(in srgb, var(--rail-highlight) 68%, transparent),
+    0 18px 48px rgba(0, 0, 0, 0.75);
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+@media (min-width: 640px) {
+  .card-game-root .table-felt,
+  .card-game-root .table-felt-surface {
+    border-width: 4px;
+  }
+}
+
+.card-game-root .table-felt::before,
+.card-game-root .table-felt-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.085;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+.card-game-root .table-felt::after,
+.card-game-root .table-felt-surface::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: calc(1.25rem - 6px);
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 18%, transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (min-width: 640px) {
+  .card-game-root .table-felt::after,
+  .card-game-root .table-felt-surface::after {
+    inset: 10px;
+    border-radius: calc(1.5rem - 8px);
+  }
+}
+
+.card-game-root .table-rail {
+  border-color: var(--rail-color);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--rail-highlight) 55%, transparent),
+    0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.card-game-root .table-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(ellipse 68% 54% at 50% 42%, var(--table-spotlight) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.card-game-root .table-emblem {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(4.5rem, 14vw, 11rem);
+  line-height: 1;
+  color: color-mix(in srgb, var(--accent-gold) 8%, transparent);
+  text-shadow: 0 0 40px color-mix(in srgb, var(--accent-gold) 6%, transparent);
+  font-family: var(--font-display);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ==========================================================================
+   Card Hand Container & True 2:3 Playing Card Sizing + Dynamic Fan Overlap
+   ========================================================================== */
+@media (min-width: 375px) {
+  .card-game-root {
+    --card-w: 60px;
+    --card-h: 90px;
+    --hand-max-w: 92vw;
+  }
+}
+
+@media (min-width: 640px) {
+  .card-game-root {
+    --card-w: 76px;
+    --card-h: 114px;
+    --hand-max-w: min(90vw, 760px);
+    --card-ideal-ratio: 0.5;
+  }
+}
+
+@media (min-width: 768px) {
+  .card-game-root {
+    --card-w: 90px;
+    --card-h: 135px;
+    --hand-max-w: min(90vw, 880px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .card-game-root {
+    --card-w: 102px;
+    --card-h: 153px;
+    --hand-max-w: min(92vw, 960px);
+  }
+}
+
+/* Compact vertical viewports */
+@media (max-height: 700px) and (min-width: 768px) {
+  .card-game-root {
+    --card-w: 80px;
+    --card-h: 120px;
+  }
+}
+
+@media (max-height: 620px) and (min-width: 640px) {
+  .card-game-root {
+    --card-w: 68px;
+    --card-h: 102px;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 639px) {
+  .card-game-root {
+    --card-w: 52px;
+    --card-h: 78px;
+  }
+}
+
+.card-game-root .card-hand-container {
+  --card-count: 13;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  position: relative;
+  min-height: calc(var(--card-h) + 26px);
+  width: 100%;
+  padding-top: 18px;
+  padding-bottom: 8px;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+@media (min-width: 768px) {
+  .card-game-root .card-hand-container {
+    min-height: calc(var(--card-h) + 42px);
+    padding-top: 26px;
+    padding-bottom: 16px;
+  }
+}
+
+.card-game-root .playing-card-wrapper {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  aspect-ratio: 2 / 3;
+  transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), margin 0.24s ease, filter 0.2s ease;
+  cursor: pointer;
+  user-select: none;
+  transform-origin: bottom center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+}
+
+/* Center deck/discard piles scale slightly smaller on ultra-narrow mobile so 3-col console fits comfortably */
+@media (max-width: 479px) {
+  .card-game-root .pile-card-size {
+    width: 56px;
+    height: 84px;
+  }
+}
+
+/* Dynamic overlap using --card-count so 10-14 cards NEVER overflow horizontally */
+.card-game-root .card-hand-container .playing-card-wrapper:not(:first-child) {
+  --card-step: clamp(
+    14px,
+    calc((var(--hand-max-w) - var(--card-w)) / max(var(--card-count, 13) - 1, 1)),
+    calc(var(--card-w) * var(--card-ideal-ratio, 0.5))
+  );
+  margin-left: calc(var(--card-step) - var(--card-w));
+}
+
+/* Rummy Mode Spacers */
+.card-game-root .card-hand-container .playing-card-wrapper.rummy-spacer {
+  margin-left: calc(var(--card-step, 22px) - var(--card-w) + 6px) !important;
+}
+
+@media (min-width: 640px) {
+  .card-game-root .card-hand-container .playing-card-wrapper.rummy-spacer {
+    margin-left: calc(var(--card-step, 36px) - var(--card-w) + 14px) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .card-game-root .card-hand-container .playing-card-wrapper.rummy-spacer {
+    margin-left: calc(var(--card-step, 48px) - var(--card-w) + 20px) !important;
+  }
+}
+
+/* ==========================================================================
+   Card Inner Paper Surface, Hover-Lift (Pointer Devices Only) & Selection
+   ========================================================================== */
+.card-game-root .card-inner {
+  transition: transform 0.24s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.24s ease;
+  transform-origin: bottom center;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.36),
+    0 1px 2px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.card-game-root .card-face-sheen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.04) 38%,
+    rgba(0, 0, 0, 0.03) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-game-root .playing-card-wrapper:not(.no-hover-lift):hover .card-inner {
+    transform: translateY(-24px) scale(1.08);
+    box-shadow:
+      0 14px 26px rgba(0, 0, 0, 0.48),
+      0 0 0 1px rgba(255, 255, 255, 0.45);
+  }
+
+  .card-game-root .playing-card-wrapper:not(.no-hover-lift):hover {
+    z-index: 100 !important;
+  }
+}
+
+.card-game-root .playing-card-wrapper:focus-visible {
+  z-index: 105 !important;
+  outline: none;
+}
+
+.card-game-root .playing-card-wrapper:focus-visible .card-inner {
+  transform: translateY(-18px) scale(1.06);
+  box-shadow:
+    0 0 0 3px var(--accent-gold),
+    0 0 16px var(--accent-glow),
+    0 12px 22px rgba(0, 0, 0, 0.5);
+}
+
+.card-game-root .card-inner.selected-card-jump {
+  transform: translateY(-16px) scale(1.07);
+}
+
+.card-game-root .playing-card-wrapper.selected {
+  z-index: 90 !important;
+}
+
+@media (min-width: 640px) {
+  .card-game-root .card-inner.selected-card-jump {
+    transform: translateY(-30px) scale(1.1);
+  }
+}
+
+.card-game-root .card-inner.selected-card-jump::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 3px solid var(--accent-gold, #f59e0b);
+  border-radius: 12px;
+  box-shadow: 0 0 16px var(--accent-glow, rgba(245, 158, 11, 0.72));
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* ==========================================================================
+   Wild / Joker Holographic Shimmer & Redundant Card Ring
+   ========================================================================== */
+.card-game-root .card-wild-glow {
+  position: relative;
+  box-shadow:
+    0 0 0 2px var(--accent-gold, #f5b942),
+    0 0 16px rgba(250, 204, 21, 0.45),
+    0 6px 14px rgba(0, 0, 0, 0.4);
+}
+
+.card-game-root .card-wild-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 6;
+  background: linear-gradient(
+    118deg,
+    transparent 18%,
+    rgba(254, 240, 138, 0.26) 36%,
+    rgba(56, 189, 248, 0.24) 48%,
+    rgba(244, 114, 182, 0.22) 58%,
+    rgba(253, 224, 71, 0.28) 68%,
+    transparent 84%
+  );
+  background-size: 260% 100%;
+  mix-blend-mode: screen;
+  animation: cg-wild-shimmer-sweep 3.2s linear infinite;
+}
+
+.card-game-root .card-redundant-ring {
+  box-shadow:
+    0 0 0 3px #fb7185,
+    0 0 18px rgba(251, 113, 133, 0.75);
+}
+
+/* ==========================================================================
+   Drag-Over Insertion Indicators
+   ========================================================================== */
+.card-game-root .drag-insert-left,
+.card-game-root .drag-insert-right {
+  position: relative;
+}
+
+.card-game-root .drag-insert-left::before,
+.card-game-root .drag-insert-right::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  bottom: -6px;
+  width: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fef08a 0%, var(--accent-gold, #f59e0b) 50%, #fef08a 100%);
+  box-shadow: 0 0 12px var(--accent-gold, #f59e0b), 0 0 4px #ffffff;
+  z-index: 120;
+  pointer-events: none;
+}
+
+.card-game-root .drag-insert-left::before {
+  left: -5px;
+}
+
+.card-game-root .drag-insert-right::after {
+  right: -5px;
+}
+
+/* ==========================================================================
+   Card Back Patterns
+   ========================================================================== */
+.card-game-root .card-back-royal-gold,
+.card-game-root .card-back-pattern {
+  background-color: #142c66;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(245, 185, 66, 0.22) 0px,
+      rgba(245, 185, 66, 0.22) 1.5px,
+      transparent 1.5px,
+      transparent 10px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(245, 185, 66, 0.22) 0px,
+      rgba(245, 185, 66, 0.22) 1.5px,
+      transparent 1.5px,
+      transparent 10px
+    ),
+    radial-gradient(circle at 50% 50%, #1e4096 0%, #102354 72%, #0a1638 100%);
+  border: 3px solid #f8fafc;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.38);
+  position: relative;
+  overflow: hidden;
+}
+
+.card-game-root .card-back-royal-gold::before,
+.card-game-root .card-back-pattern::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1.5px solid rgba(245, 185, 66, 0.65);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px rgba(15, 23, 42, 0.45);
+  pointer-events: none;
+}
+
+.card-game-root .card-back-royal-gold::after,
+.card-game-root .card-back-pattern::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  width: 24%;
+  aspect-ratio: 1;
+  min-width: 14px;
+  max-width: 28px;
+  background: radial-gradient(circle, #fde68a 0%, #d97706 62%, rgba(217, 119, 6, 0.1) 100%);
+  border: 1.5px solid rgba(254, 243, 199, 0.85);
+  border-radius: 4px;
+  box-shadow: 0 0 10px rgba(245, 185, 66, 0.55);
+  pointer-events: none;
+}
+
+.card-game-root .card-back-crimson-ornate,
+.card-game-root .card-back-pattern-red {
+  background-color: #6d1024;
+  background-image:
+    radial-gradient(circle at 8px 8px, rgba(252, 211, 77, 0.24) 1.5px, transparent 2px),
+    repeating-linear-gradient(
+      60deg,
+      rgba(253, 224, 71, 0.16) 0px,
+      rgba(253, 224, 71, 0.16) 1px,
+      transparent 1px,
+      transparent 9px
+    ),
+    repeating-linear-gradient(
+      -60deg,
+      rgba(253, 224, 71, 0.16) 0px,
+      rgba(253, 224, 71, 0.16) 1px,
+      transparent 1px,
+      transparent 9px
+    ),
+    radial-gradient(circle at 50% 50%, #9f1239 0%, #630d20 72%, #3a0612 100%);
+  background-size: 16px 16px, auto, auto, auto;
+  border: 3px solid #fef3c7;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.38);
+  position: relative;
+  overflow: hidden;
+}
+
+.card-game-root .card-back-crimson-ornate::before,
+.card-game-root .card-back-pattern-red::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1.5px double rgba(252, 211, 77, 0.72);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.card-game-root .card-back-crimson-ornate::after,
+.card-game-root .card-back-pattern-red::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 28%;
+  aspect-ratio: 1;
+  min-width: 14px;
+  max-width: 28px;
+  background: radial-gradient(circle, #fef3c7 0%, #f59e0b 55%, rgba(159, 18, 57, 0.2) 100%);
+  border: 1.5px solid rgba(254, 243, 199, 0.8);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+  pointer-events: none;
+}
+
+.card-game-root .card-back-midnight-geo {
+  background-color: #0f172a;
+  background-image:
+    linear-gradient(135deg, rgba(226, 232, 240, 0.14) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(226, 232, 240, 0.14) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(245, 185, 66, 0.14) 25%, transparent 25%),
+    linear-gradient(315deg, rgba(245, 185, 66, 0.14) 25%, #0f172a 25%);
+  background-position: 8px 0, 8px 0, 0 0, 0 0;
+  background-size: 16px 16px;
+  border: 3px solid #e2e8f0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+  position: relative;
+  overflow: hidden;
+}
+
+.card-game-root .card-back-midnight-geo::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1.5px solid rgba(226, 232, 240, 0.45);
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 2px rgba(245, 185, 66, 0.28);
+  pointer-events: none;
+}
+
+.card-game-root .card-back-midnight-geo::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  width: 24%;
+  aspect-ratio: 1;
+  min-width: 14px;
+  max-width: 26px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f5b942 52%, #0f172a 100%);
+  border: 1.5px solid rgba(248, 250, 252, 0.85);
+  box-shadow: 0 0 12px rgba(245, 185, 66, 0.42);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Deck Stack Depth & Discard Pile Subtle Tilted Stack
+   ========================================================================== */
+.card-game-root .deck-stack-depth {
+  box-shadow:
+    0 1px 0 #e2e8f0,
+    0 2px 0 #cbd5e1,
+    0 3px 0 #94a3b8,
+    0 4px 0 #64748b,
+    0 7px 14px rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-game-root .deck-stack-depth:not(:disabled):hover {
+    transform: translate(-1px, -3px);
+    box-shadow:
+      1px 2px 0 #e2e8f0,
+      2px 4px 0 #cbd5e1,
+      3px 6px 0 #94a3b8,
+      4px 8px 0 #64748b,
+      6px 14px 20px rgba(0, 0, 0, 0.65);
+  }
+}
+
+.card-game-root .discard-pile-stack {
+  position: relative;
+  isolation: isolate;
+}
+
+.card-game-root .discard-pile-stack::before,
+.card-game-root .discard-pile-stack::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.card-game-root .discard-pile-stack::before {
+  transform: rotate(-5.5deg) translate(-3px, 2px);
+  z-index: -2;
+  opacity: 0.72;
+}
+
+.card-game-root .discard-pile-stack::after {
+  transform: rotate(3.8deg) translate(2px, 1px);
+  z-index: -1;
+  opacity: 0.88;
+}
+
+/* ==========================================================================
+   Active Zones, Drop-Zone Glow & Chat Bubble Pop
+   ========================================================================== */
+@keyframes cg-glow-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(96, 165, 250, 0.92);
+  }
+}
+
+.card-game-root .glow-active-zone {
+  animation: cg-glow-pulse 2s infinite ease-in-out;
+  border-color: #60a5fa !important;
+}
+
+@keyframes cg-green-glow-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(52, 211, 153, 0.95);
+  }
+}
+
+.card-game-root .glow-win-zone {
+  animation: cg-green-glow-pulse 1.5s infinite ease-in-out;
+  border-color: #34d399 !important;
+}
+
+@keyframes cg-drop-zone-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px var(--accent-gold, #f5b942), 0 0 18px var(--accent-glow, rgba(245, 185, 66, 0.45));
+  }
+  50% {
+    box-shadow: 0 0 0 3px #fef08a, 0 0 28px var(--accent-gold, #f5b942);
+  }
+}
+
+.card-game-root .drop-zone-glow,
+.card-game-root .drop-zone-active {
+  animation: cg-drop-zone-pulse 1.2s ease-in-out infinite;
+  border-color: var(--accent-gold, #f5b942) !important;
+  background-color: color-mix(in srgb, var(--accent-gold) 14%, transparent);
+}
+
+.card-game-root .chat-bubble-popup {
+  animation: cg-pop-and-fade 4.8s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes cg-pop-and-fade {
+  0% {
+    transform: scale(0.4) translateY(8px);
+    opacity: 0;
+  }
+  7% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  86% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.88) translateY(-10px);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Custom Scrollbars
+   ========================================================================== */
+.card-game-root .custom-scroll::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+
+.card-game-root .custom-scroll::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 10px;
+}
+
+.card-game-root .custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+}
+
+.card-game-root .custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+/* ==========================================================================
+   Reduced Motion Accessibility Override (Scoped)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .card-game-root *,
+  .card-game-root *::before,
+  .card-game-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card-game-root .animate-bounce-slow,
+  .card-game-root .animate-confetti-fall,
+  .card-game-root .animate-pulse-turn,
+  .card-game-root .animate-shimmer,
+  .card-game-root .animate-deal-in,
+  .card-game-root .animate-card-pop,
+  .card-game-root .animate-fade-in,
+  .card-game-root .animate-fade-in-right,
+  .card-game-root .animate-toast-in,
+  .card-game-root .glow-active-zone,
+  .card-game-root .glow-win-zone,
+  .card-game-root .drop-zone-glow {
+    animation: none !important;
+  }
+
+  .card-game-root .card-wild-glow::before {
+    animation: none !important;
+  }
+
+  .card-game-root .playing-card-wrapper:not(.no-hover-lift):hover .card-inner {
+    transform: none !important;
+  }
+}

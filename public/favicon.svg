@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Casual Games">
+  <defs>
+    <linearGradient id="cg-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="52%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#3730a3" />
+    </linearGradient>
+    <linearGradient id="cg-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#cg-bg)" stroke="#fde68a" stroke-opacity="0.45" stroke-width="2" />
+  <rect x="12" y="12" width="17" height="17" rx="4" fill="#ffffff" fill-opacity="0.95" />
+  <rect x="35" y="12" width="17" height="17" rx="4" fill="#ffffff" fill-opacity="0.95" />
+  <rect x="12" y="35" width="17" height="17" rx="4" fill="#ffffff" fill-opacity="0.95" />
+  <rect x="35" y="35" width="17" height="17" rx="4" fill="url(#cg-gold)" />
+  <path d="M43.5 39.2v8.6M39.2 43.5h8.6" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" />
+</svg>

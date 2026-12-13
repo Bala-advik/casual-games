@@ -170,15 +170,27 @@ export function SudokuShell({
     }
   }, []);
 
+  const isPlayView = activeView === 'play';
+
   const topTileClass =
-    'group flex flex-col items-center justify-center w-[44px] h-[44px] sm:w-[60px] sm:h-[56px] rounded-[4px] bg-[#10182b]/85 border border-slate-400/50 text-slate-100 hover:bg-[#1a2744]/95 hover:border-slate-300/80 active:scale-[0.97] transition-all duration-150 shadow-md cursor-pointer backdrop-blur-sm';
+    'group flex flex-col items-center justify-center w-[40px] h-[38px] sm:w-[60px] sm:h-[56px] rounded-[4px] bg-[#10182b]/85 border border-slate-400/50 text-slate-100 hover:bg-[#1a2744]/95 hover:border-slate-300/80 active:scale-[0.97] transition-all duration-150 shadow-md cursor-pointer backdrop-blur-sm';
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col text-slate-100 overflow-x-hidden">
+    <div
+      className={`relative w-full flex flex-col text-slate-100 ${
+        isPlayView
+          ? 'h-[100dvh] overflow-hidden lg:h-auto lg:min-h-screen lg:overflow-x-hidden lg:overflow-y-visible'
+          : 'min-h-screen overflow-x-hidden'
+      }`}
+    >
       <SudokuBackground />
 
       {/* Top Navigation Bar */}
-      <header className="relative z-20 flex items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-5 pt-2 sm:pt-3.5 pb-1.5">
+      <header
+        className={`relative z-20 shrink-0 flex items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-5 ${
+          isPlayView ? 'pt-1.5 sm:pt-3.5 pb-1 sm:pb-1.5' : 'pt-2 sm:pt-3.5 pb-1.5'
+        }`}
+      >
         {/* Left Action Tiles (Menu, Back, optional +New) */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {onMenu && (
@@ -326,7 +338,13 @@ export function SudokuShell({
       </header>
 
       {/* Main Page Content */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center w-full px-3 sm:px-6 pb-6 pt-1">
+      <main
+        className={`relative z-10 flex-1 flex flex-col items-center justify-center w-full ${
+          isPlayView
+            ? 'min-h-0 px-2.5 sm:px-6 pb-2 pt-0.5 lg:pb-6 lg:pt-1 overflow-hidden lg:overflow-visible'
+            : 'px-3 sm:px-6 pb-6 pt-1'
+        }`}
+      >
         {children}
       </main>
     </div>

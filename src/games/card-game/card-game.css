@@ -23,8 +23,8 @@
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --card-w: 54px;
-  --card-h: 81px;
+  --card-w: 62px;
+  --card-h: 93px;
   --hand-max-w: 94vw;
   --card-ideal-ratio: 0.48;
 }
@@ -446,58 +446,125 @@
 /* ==========================================================================
    Card Hand Container & True 2:3 Playing Card Sizing + Dynamic Fan Overlap
    ========================================================================== */
-@media (min-width: 375px) {
+/* Ultra-narrow mobile (< 360px) */
+@media (max-width: 359px) {
   .card-game-root {
-    --card-w: 60px;
-    --card-h: 90px;
-    --hand-max-w: 92vw;
+    --card-w: 58px;
+    --card-h: 87px;
+    --hand-max-w: 94vw;
   }
 }
 
-@media (min-width: 640px) {
+/* Standard mobile (375px–479px) */
+@media (min-width: 375px) {
   .card-game-root {
-    --card-w: 76px;
-    --card-h: 114px;
-    --hand-max-w: min(90vw, 760px);
+    --card-w: 68px;
+    --card-h: 102px;
+    --hand-max-w: 93vw;
     --card-ideal-ratio: 0.5;
   }
 }
 
+/* Large mobile / phablet (480px–639px) */
+@media (min-width: 480px) {
+  .card-game-root {
+    --card-w: 74px;
+    --card-h: 111px;
+    --hand-max-w: 92vw;
+    --card-ideal-ratio: 0.51;
+  }
+}
+
+/* Small tablet (640px–767px) */
+@media (min-width: 640px) {
+  .card-game-root {
+    --card-w: 84px;
+    --card-h: 126px;
+    --hand-max-w: min(92vw, 760px);
+    --card-ideal-ratio: 0.52;
+  }
+}
+
+/* Tablet portrait & mid-sized screens (768px–1023px) */
 @media (min-width: 768px) {
   .card-game-root {
-    --card-w: 90px;
-    --card-h: 135px;
-    --hand-max-w: min(90vw, 880px);
+    --card-w: 96px;
+    --card-h: 144px;
+    --hand-max-w: min(92vw, 900px);
+    --card-ideal-ratio: 0.54;
   }
 }
 
+/* Desktop & landscape tablet (1024px–1279px) */
 @media (min-width: 1024px) {
   .card-game-root {
-    --card-w: 102px;
-    --card-h: 153px;
-    --hand-max-w: min(92vw, 960px);
+    --card-w: 112px;
+    --card-h: 168px;
+    --hand-max-w: min(92vw, 1080px);
+    --card-ideal-ratio: 0.56;
   }
 }
 
-/* Compact vertical viewports */
+/* Large desktop (1280px–1535px) */
+@media (min-width: 1280px) {
+  .card-game-root {
+    --card-w: 122px;
+    --card-h: 183px;
+    --hand-max-w: min(92vw, 1200px);
+    --card-ideal-ratio: 0.58;
+  }
+}
+
+/* Extra-large desktop (>= 1536px) */
+@media (min-width: 1536px) {
+  .card-game-root {
+    --card-w: 132px;
+    --card-h: 198px;
+    --hand-max-w: min(90vw, 1300px);
+    --card-ideal-ratio: 0.6;
+  }
+}
+
+/* Compact vertical viewports (landscape tablets & shorter laptops) */
+@media (max-height: 860px) and (min-width: 1280px) {
+  .card-game-root {
+    --card-w: 112px;
+    --card-h: 168px;
+  }
+}
+
+@media (max-height: 780px) and (min-width: 768px) {
+  .card-game-root {
+    --card-w: 98px;
+    --card-h: 147px;
+  }
+}
+
 @media (max-height: 700px) and (min-width: 768px) {
   .card-game-root {
-    --card-w: 80px;
-    --card-h: 120px;
+    --card-w: 84px;
+    --card-h: 126px;
   }
 }
 
 @media (max-height: 620px) and (min-width: 640px) {
   .card-game-root {
-    --card-w: 68px;
-    --card-h: 102px;
+    --card-w: 72px;
+    --card-h: 108px;
   }
 }
 
 @media (max-height: 700px) and (max-width: 639px) {
   .card-game-root {
-    --card-w: 52px;
-    --card-h: 78px;
+    --card-w: 60px;
+    --card-h: 90px;
+  }
+}
+
+@media (max-height: 600px) and (max-width: 639px) {
+  .card-game-root {
+    --card-w: 54px;
+    --card-h: 81px;
   }
 }
 
@@ -507,19 +574,27 @@
   justify-content: center;
   align-items: flex-end;
   position: relative;
-  min-height: calc(var(--card-h) + 26px);
+  min-height: calc(var(--card-h) + 28px);
   width: 100%;
   padding-top: 18px;
-  padding-bottom: 8px;
+  padding-bottom: 10px;
   overflow-x: clip;
   overflow-y: visible;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .card-game-root .card-hand-container {
-    min-height: calc(var(--card-h) + 42px);
-    padding-top: 26px;
-    padding-bottom: 16px;
+    min-height: calc(var(--card-h) + 38px);
+    padding-top: 24px;
+    padding-bottom: 14px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .card-game-root .card-hand-container {
+    min-height: calc(var(--card-h) + 46px);
+    padding-top: 28px;
+    padding-bottom: 18px;
   }
 }
 
@@ -537,11 +612,18 @@
   flex-shrink: 0;
 }
 
-/* Center deck/discard piles scale slightly smaller on ultra-narrow mobile so 3-col console fits comfortably */
+/* Center deck/discard piles scale proportionally on narrow mobile so 3-col console fits comfortably */
 @media (max-width: 479px) {
   .card-game-root .pile-card-size {
-    width: 56px;
-    height: 84px;
+    width: 64px;
+    height: 96px;
+  }
+}
+
+@media (max-width: 359px) {
+  .card-game-root .pile-card-size {
+    width: 58px;
+    height: 87px;
   }
 }
 
@@ -562,13 +644,25 @@
 
 @media (min-width: 640px) {
   .card-game-root .card-hand-container .playing-card-wrapper.rummy-spacer {
-    margin-left: calc(var(--card-step, 36px) - var(--card-w) + 14px) !important;
+    margin-left: calc(var(--card-step, 38px) - var(--card-w) + 14px) !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .card-game-root .card-hand-container .playing-card-wrapper.rummy-spacer {
+    margin-left: calc(var(--card-step, 46px) - var(--card-w) + 18px) !important;
   }
 }
 
 @media (min-width: 1024px) {
   .card-game-root .card-hand-container .playing-card-wrapper.rummy-spacer {
-    margin-left: calc(var(--card-step, 48px) - var(--card-w) + 20px) !important;
+    margin-left: calc(var(--card-step, 56px) - var(--card-w) + 22px) !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  .card-game-root .card-hand-container .playing-card-wrapper.rummy-spacer {
+    margin-left: calc(var(--card-step, 64px) - var(--card-w) + 26px) !important;
   }
 }
 
@@ -625,7 +719,7 @@
 }
 
 .card-game-root .card-inner.selected-card-jump {
-  transform: translateY(-16px) scale(1.07);
+  transform: translateY(-16px) scale(1.06);
 }
 
 .card-game-root .playing-card-wrapper.selected {
@@ -634,7 +728,13 @@
 
 @media (min-width: 640px) {
   .card-game-root .card-inner.selected-card-jump {
-    transform: translateY(-30px) scale(1.1);
+    transform: translateY(-24px) scale(1.08);
+  }
+}
+
+@media (min-width: 1024px) {
+  .card-game-root .card-inner.selected-card-jump {
+    transform: translateY(-30px) scale(1.09);
   }
 }
 

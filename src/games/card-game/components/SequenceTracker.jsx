@@ -104,7 +104,7 @@ export default function SequenceTracker({
                     : `Rank ${rank}: matched with ${slot.card?.name || rank}`
                   : `Rank ${rank}: missing`
               }
-              className={`flex flex-col items-center justify-center py-1 px-0.5 sm:py-1.5 rounded-lg border text-center transition-all ${
+              className={`flex flex-col items-center justify-center py-1 px-0.5 sm:py-1.5 md:py-2 rounded-lg border text-center transition-all ${
                 slot.matched
                   ? slot.isWildcard
                     ? 'bg-amber-950/45 border-amber-400/60 shadow-[0_0_8px_rgba(245,158,11,0.2)]'
@@ -130,7 +130,7 @@ export default function SequenceTracker({
                       ★
                     </span>
                   ) : (
-                    <span className={`text-xs font-bold leading-none ${suitColor}`}>
+                    <span className={`text-xs md:text-sm font-bold leading-none ${suitColor}`}>
                       {SUIT_SYMBOLS[slot.card?.suit]}
                     </span>
                   )
@@ -161,7 +161,7 @@ export default function SequenceTracker({
                 onClick={() => handleToggleHighlight(c.rank)}
                 aria-pressed={active}
                 aria-label={`Highlight duplicate ${c.name} in hand`}
-                className={`px-2 py-0.5 min-h-[26px] rounded-md border font-bold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 ${
+                className={`px-2 py-0.5 min-h-[28px] sm:min-h-[32px] rounded-md border font-bold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 ${
                   active
                     ? 'bg-rose-500/25 border-rose-400 text-white shadow-[0_0_10px_rgba(251,113,133,0.45)]'
                     : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700'

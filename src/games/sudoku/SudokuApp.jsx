@@ -101,6 +101,75 @@ function removePeerNotes(notes, row, col, digit, regions, size) {
   }
 }
 
+function getNewlyCompletedUnitCells(prevBoard, nextBoard, puzzleData, originRow, originCol) {
+  if (!prevBoard || !nextBoard || !puzzleData?.solution) return null;
+  const { solution, regions, size } = puzzleData;
+  if (!size) return null;
+
+  const isUnitComplete = (grid, cells) => {
+    if (cells.length !== size) return false;
+    for (let i = 0; i < cells.length; i += 1) {
+      const [r, c] = cells[i];
+      const val = grid[r]?.[c] ?? 0;
+      if (val < 1 || val > size || val !== solution[r]?.[c]) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const candidateUnits = [];
+  const rowCells = [];
+  const colCells = [];
+  for (let i = 0; i < size; i += 1) {
+    rowCells.push([originRow, i]);
+    colCells.push([i, originCol]);
+  }
+  candidateUnits.push(rowCells, colCells);
+
+  if (size !== 3 && Array.isArray(regions)) {
+    const targetRegion = regions[originRow]?.[originCol];
+    if (targetRegion !== null && targetRegion !== undefined) {
+      const regionCells = [];
+      for (let r = 0; r < size; r += 1) {
+        for (let c = 0; c < size; c += 1) {
+          if (regions[r]?.[c] === targetRegion) {
+            regionCells.push([r, c]);
+          }
+        }
+      }
+      if (regionCells.length === size) {
+        candidateUnits.push(regionCells);
+      }
+    }
+  }
+
+  const stepMs = size <= 4 ? 55 : 42;
+  const cells = {};
+  let maxDelay = 0;
+  let hasAny = false;
+
+  for (let u = 0; u < candidateUnits.length; u += 1) {
+    const unit = candidateUnits[u];
+    if (!isUnitComplete(prevBoard, unit) && isUnitComplete(nextBoard, unit)) {
+      hasAny = true;
+      for (let i = 0; i < unit.length; i += 1) {
+        const [r, c] = unit[i];
+        const key = `${r},${c}`;
+        const delayMs = (Math.abs(r - originRow) + Math.abs(c - originCol)) * stepMs;
+        if (cells[key] === undefined || delayMs < cells[key]) {
+          cells[key] = delayMs;
+        }
+        if (delayMs > maxDelay) {
+          maxDelay = delayMs;
+        }
+      }
+    }
+  }
+
+  return hasAny ? { cells, maxDelay } : null;
+}
+
 function buildInitialSession(initialLaunch) {
   const type = initialLaunch?.type || 'play';
 
@@ -214,14 +283,18 @@ export default function SudokuApp({
   const [isPaused, setIsPaused] = useState(false);
   const [lastShatteredCells, setLastShatteredCells] = useState([]);
   const [shakeCell, setShakeCell] = useState(null);
+  const [completedWave, setCompletedWave] = useState(null);
 
   const shakeTimerRef = useRef(null);
   const shatterTimerRef = useRef(null);
+  const completionTimerRef = useRef(null);
+  const completionWaveIdRef = useRef(0);
 
   useEffect(() => {
     return () => {
       if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
       if (shatterTimerRef.current) clearTimeout(shatterTimerRef.current);
+      if (completionTimerRef.current) clearTimeout(completionTimerRef.current);
     };
   }, []);
 
@@ -244,6 +317,21 @@ export default function SudokuApp({
     }, 620);
   }, []);
 
+  const triggerUnitCompletion = useCallback((prevBoard, nextBoard, activePuzzle, row, col) => {
+    const wave = getNewlyCompletedUnitCells(prevBoard, nextBoard, activePuzzle, row, col);
+    if (!wave) return;
+    if (completionTimerRef.current) clearTimeout(completionTimerRef.current);
+    completionWaveIdRef.current += 1;
+    setCompletedWave({
+      id: completionWaveIdRef.current,
+      cells: wave.cells,
+    });
+    completionTimerRef.current = setTimeout(() => {
+      setCompletedWave(null);
+      completionTimerRef.current = null;
+    }, wave.maxDelay + 740);
+  }, []);
+
   const clearTransientEffects = useCallback(() => {
     if (shakeTimerRef.current) {
       clearTimeout(shakeTimerRef.current);
@@ -253,8 +341,13 @@ export default function SudokuApp({
       clearTimeout(shatterTimerRef.current);
       shatterTimerRef.current = null;
     }
+    if (completionTimerRef.current) {
+      clearTimeout(completionTimerRef.current);
+      completionTimerRef.current = null;
+    }
     setShakeCell(null);
     setLastShatteredCells([]);
+    setCompletedWave(null);
   }, []);
 
   const startNewGame = useCallback(
@@ -477,6 +570,9 @@ export default function SudokuApp({
 
       setBoard(nextBoard);
       setNotes(nextNotes);
+      if (isCorrect) {
+        triggerUnitCompletion(board, nextBoard, puzzleData, r, c);
+      }
 
       if (puzzleData.mode === 'icebreaker') {
         const nextMovesLeft = Math.max(0, (movesLeft ?? 0) - 1);
@@ -518,6 +614,7 @@ export default function SudokuApp({
       pushHistorySnapshot,
       triggerShake,
       triggerShatter,
+      triggerUnitCompletion,
       finalizeWin,
       finalizeLoss,
     ]
@@ -562,6 +659,11 @@ export default function SudokuApp({
 
   const handleUndo = useCallback(() => {
     if (!puzzleData || isPaused || gameStatus || history.length === 0) return;
+    if (completionTimerRef.current) {
+      clearTimeout(completionTimerRef.current);
+      completionTimerRef.current = null;
+    }
+    setCompletedWave(null);
     const previous = history[history.length - 1];
     setHistory((prev) => prev.slice(0, -1));
     setBoard(previous.board);
@@ -598,6 +700,7 @@ export default function SudokuApp({
     setBoard(nextBoard);
     setNotes(nextNotes);
     setHintsLeft((prev) => Math.max(0, prev - 1));
+    triggerUnitCompletion(board, nextBoard, puzzleData, r, c);
 
     if (puzzleData.mode === 'icebreaker') {
       const iceRes = applyIceBreakerMove(iceMap, r, c, true);
@@ -626,6 +729,7 @@ export default function SudokuApp({
     elapsedSec,
     pushHistorySnapshot,
     triggerShatter,
+    triggerUnitCompletion,
     finalizeWin,
   ]);
 
@@ -837,7 +941,7 @@ export default function SudokuApp({
         onNavigate={handleNavigate}
       >
         {view === 'play' && (
-          <div className="w-full max-w-[920px] flex flex-col lg:flex-row items-center lg:items-start justify-center gap-2.5 sm:gap-4 lg:gap-8 py-0.5 sm:py-2">
+          <div className="w-full max-w-[920px] flex flex-col lg:flex-row items-center lg:items-start justify-center gap-1.5 sm:gap-3 lg:gap-8 py-0 lg:py-2">
             <div className="relative w-full flex justify-center lg:w-auto">
               <SudokuBoard
                 puzzleData={puzzleData}
@@ -851,6 +955,7 @@ export default function SudokuApp({
                 movesLeft={movesLeft}
                 lastShatteredCells={lastShatteredCells}
                 shakeCell={shakeCell}
+                completedWave={completedWave}
               />
 
               {isPaused && puzzleData && !gameStatus && !menuOpen && (

@@ -1569,7 +1569,7 @@ export default function CardGameApp({ onBackToHub }) {
 
       {/* Active Playing Table */}
       {gameState.phase === 'playing' && (
-        <div className="flex-1 flex flex-col justify-between p-1.5 sm:p-2.5 md:p-3.5 relative max-w-7xl mx-auto w-full z-10 overflow-hidden gap-1.5 sm:gap-2">
+        <div className="flex-1 flex flex-col justify-between p-1.5 sm:p-2.5 md:p-3.5 relative max-w-7xl xl:max-w-[1440px] mx-auto w-full z-10 overflow-hidden gap-1.5 sm:gap-2">
           {/* Top HUD Controls Bar */}
           <TableControlsBar
             ruleset={gameState.ruleset}
@@ -1628,7 +1628,7 @@ export default function CardGameApp({ onBackToHub }) {
             </div>
 
             {/* Opponent Seats Strip */}
-            <div className="flex flex-wrap justify-center items-start gap-2 sm:gap-6 z-10 relative pt-0.5">
+            <div className="flex flex-wrap justify-center items-start gap-2 sm:gap-5 md:gap-7 lg:gap-8 z-10 relative pt-0.5">
               {opponentIds.map((pId) => {
                 const isOppTurn = gameState.activePlayer === pId;
                 const isBot = (gameState.botIds || []).includes(pId);
@@ -1753,7 +1753,7 @@ export default function CardGameApp({ onBackToHub }) {
             </div>
 
             {/* Center Table Zone: Draw Deck | Turn & Action Console | Discard Pile */}
-            <div className="my-1 flex justify-center items-center gap-2 sm:gap-7 md:gap-12 z-10 relative flex-1 min-h-0 px-0.5">
+            <div className="my-1 flex justify-center items-center gap-2 sm:gap-6 md:gap-10 lg:gap-12 xl:gap-16 z-10 relative flex-1 min-h-0 px-0.5">
               {/* Draw Deck Stack */}
               <div className="flex flex-col items-center gap-1 shrink-0">
                 <div className="pile-frame">
@@ -1762,7 +1762,7 @@ export default function CardGameApp({ onBackToHub }) {
                     onClick={() => handleDrawCard('deck')}
                     disabled={!isMyTurn || gameState.turnPhase !== 'draw'}
                     aria-label={`Draw from Deck, ${deckCount} cards remaining`}
-                    className={`playing-card-wrapper pile-card-size aspect-[2/3] no-hover-lift ${cardBackClass} deck-stack-depth rounded-[10px] flex items-center justify-center border-2 border-white/90 select-none transition-all disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                    className={`playing-card-wrapper pile-card-size aspect-[2/3] no-hover-lift ${cardBackClass} deck-stack-depth rounded-[10px] md:rounded-xl flex items-center justify-center border-2 border-white/90 select-none transition-all disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                       isMyTurn && gameState.turnPhase === 'draw'
                         ? 'glow-active-zone cursor-pointer hover:scale-[1.03]'
                         : ''
@@ -1795,7 +1795,7 @@ export default function CardGameApp({ onBackToHub }) {
               {/* Center Turn & Action Status Console */}
               <div
                 aria-live="polite"
-                className="luxury-glass flex flex-col items-center justify-center text-center px-2.5 py-2.5 sm:px-5 sm:py-3.5 rounded-2xl flex-1 min-w-0 max-w-[190px] sm:min-w-[240px] sm:max-w-[330px] gap-1.5 sm:gap-2"
+                className="luxury-glass flex flex-col items-center justify-center text-center px-2.5 py-2.5 sm:px-4 sm:py-3 md:px-5 md:py-3.5 rounded-2xl flex-1 min-w-0 max-w-[190px] sm:min-w-[220px] sm:max-w-[300px] md:min-w-[250px] md:max-w-[350px] lg:max-w-[380px] gap-1.5 sm:gap-2"
               >
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[11px] font-black tracking-wider uppercase border ${
@@ -1905,7 +1905,7 @@ export default function CardGameApp({ onBackToHub }) {
                         ? `Pick ${topDiscard.name} from Discard Pile (${gameState.discardPile.length} cards)`
                         : 'Discard Pile is empty'
                     }
-                    className={`playing-card-wrapper pile-card-size aspect-[2/3] no-hover-lift discard-pile-stack rounded-[10px] overflow-hidden flex items-center justify-center relative select-none transition-all disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                    className={`playing-card-wrapper pile-card-size aspect-[2/3] no-hover-lift discard-pile-stack rounded-[10px] md:rounded-xl overflow-hidden flex items-center justify-center relative select-none transition-all disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                       topDiscard
                         ? 'bg-white border border-slate-300 shadow-[0_8px_22px_rgba(0,0,0,0.5)]'
                         : 'bg-slate-900/70 border-2 border-dashed border-slate-600'
@@ -1924,7 +1924,7 @@ export default function CardGameApp({ onBackToHub }) {
                           className="w-full h-full object-fill block pointer-events-none"
                         />
                         {isWildCard(topDiscard, gameState.wildRank) && (
-                          <span className="pointer-events-none absolute top-1 left-1 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black uppercase shadow">
+                          <span className="pointer-events-none absolute top-1 left-1 px-1.5 sm:px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[9.5px] sm:text-[10px] lg:text-[11px] font-black uppercase shadow">
                             ★ Wild
                           </span>
                         )}
@@ -2034,12 +2034,12 @@ export default function CardGameApp({ onBackToHub }) {
             )}
 
             {/* Hand Actions Row */}
-            <div className="w-full flex flex-wrap justify-between items-center gap-1.5 px-1">
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div className="w-full flex flex-wrap justify-between items-center gap-1.5 sm:gap-2 px-1">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => handleSortHand('rank')}
-                  className={`px-2.5 py-1.5 min-h-[34px] rounded-xl text-xs font-bold border transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                  className={`px-2.5 sm:px-3 py-1.5 min-h-[34px] sm:min-h-[38px] lg:min-h-[36px] rounded-xl text-xs font-bold border transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                     activeSort === 'rank'
                       ? 'bg-slate-800 border-amber-400/70 text-amber-200'
                       : 'bg-slate-900/90 border-slate-700 text-slate-200 hover:bg-slate-800'
@@ -2050,7 +2050,7 @@ export default function CardGameApp({ onBackToHub }) {
                 <button
                   type="button"
                   onClick={() => handleSortHand('suit')}
-                  className={`px-2.5 py-1.5 min-h-[34px] rounded-xl text-xs font-bold border transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                  className={`px-2.5 sm:px-3 py-1.5 min-h-[34px] sm:min-h-[38px] lg:min-h-[36px] rounded-xl text-xs font-bold border transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                     activeSort === 'suit'
                       ? 'bg-slate-800 border-amber-400/70 text-amber-200'
                       : 'bg-slate-900/90 border-slate-700 text-slate-200 hover:bg-slate-800'
@@ -2063,7 +2063,7 @@ export default function CardGameApp({ onBackToHub }) {
                   <button
                     type="button"
                     onClick={() => handleSortHand('melds')}
-                    className={`px-2.5 py-1.5 min-h-[34px] rounded-xl text-xs font-bold border transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                    className={`px-2.5 sm:px-3 py-1.5 min-h-[34px] sm:min-h-[38px] lg:min-h-[36px] rounded-xl text-xs font-bold border transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                       activeSort === 'melds'
                         ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200'
                         : 'bg-slate-900/90 border-indigo-500/50 text-indigo-300 hover:bg-slate-800'
@@ -2077,7 +2077,7 @@ export default function CardGameApp({ onBackToHub }) {
                   <button
                     type="button"
                     onClick={handleMeldSelectedQuick}
-                    className="px-3 py-1.5 min-h-[34px] bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-xl text-xs shadow-[0_0_15px_rgba(99,102,241,0.5)] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                    className="px-3 py-1.5 min-h-[34px] sm:min-h-[38px] lg:min-h-[36px] bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-xl text-xs shadow-[0_0_15px_rgba(99,102,241,0.5)] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                   >
                     Meld ({selectedCardIds.length})
                   </button>
@@ -2095,7 +2095,7 @@ export default function CardGameApp({ onBackToHub }) {
                           ? 'Select 1 final card to discard'
                           : 'Declare Rummy Lite Victory!'
                     }
-                    className={`px-3.5 py-1.5 min-h-[34px] font-black rounded-xl text-xs transition cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                    className={`px-3.5 py-1.5 min-h-[34px] sm:min-h-[38px] lg:min-h-[36px] font-black rounded-xl text-xs transition cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                       rummyAnalysis?.isReadyToDeclare && selectedCardIds.length === 1
                         ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.6)] animate-pulse'
                         : 'bg-slate-800 border border-slate-700 text-slate-400 opacity-65'
@@ -2109,7 +2109,7 @@ export default function CardGameApp({ onBackToHub }) {
                   <button
                     type="button"
                     onClick={() => setShowDropConfirm(true)}
-                    className="px-2.5 py-1.5 min-h-[34px] rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-200 text-xs font-bold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                    className="px-2.5 sm:px-3 py-1.5 min-h-[34px] sm:min-h-[38px] lg:min-h-[36px] rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-200 text-xs font-bold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
                     title={`Drop this round for ${myDropPenalty} penalty points`}
                   >
                     Drop ({myDropPenalty}pt)
@@ -2119,7 +2119,7 @@ export default function CardGameApp({ onBackToHub }) {
 
               {/* Quick Emoji Reactions + Chat Popover Trigger */}
               <div className="flex items-center gap-1.5 relative" ref={chatPopoverRef}>
-                <div className="hidden md:flex items-center gap-1 bg-slate-900/80 border border-slate-800 rounded-xl px-1.5 py-1">
+                <div className="hidden lg:flex items-center gap-1 bg-slate-900/80 border border-slate-800 rounded-xl px-1.5 py-1">
                   {QUICK_EMOJIS.map((emoji) => (
                     <button
                       key={emoji}
@@ -2138,7 +2138,7 @@ export default function CardGameApp({ onBackToHub }) {
                   onClick={() => setShowQuickChat((open) => !open)}
                   aria-expanded={showQuickChat}
                   aria-label="Open table chat and quick reactions"
-                  className="px-2.5 py-1.5 min-h-[34px] rounded-xl bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/50 text-white text-xs font-bold flex items-center gap-1.5 shadow transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="px-2.5 sm:px-3 py-1.5 min-h-[34px] sm:min-h-[38px] lg:min-h-[36px] rounded-xl bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/50 text-white text-xs font-bold flex items-center gap-1.5 shadow transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                 >
                   <span aria-hidden="true">💬</span>
                   <span className="hidden sm:inline">Chat</span>

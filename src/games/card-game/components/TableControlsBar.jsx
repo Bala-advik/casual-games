@@ -122,7 +122,7 @@ export default function TableControlsBar({
               onClick={onBackToHub}
               aria-label="Back to Casual Games Hub"
               title="Back to Casual Games Hub"
-              className="min-h-[32px] px-2 sm:px-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-100 text-[11px] sm:text-xs font-bold flex items-center gap-1 transition cursor-pointer shrink-0"
+              className="min-h-[34px] sm:min-h-[36px] px-2 sm:px-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-100 text-[11px] sm:text-xs font-bold flex items-center gap-1 transition cursor-pointer shrink-0"
             >
               <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M15 19l-7-7 7-7" />
@@ -137,7 +137,7 @@ export default function TableControlsBar({
             >
               ♠
             </span>
-            <h1 className="hidden sm:block font-regal font-extrabold text-xs sm:text-sm tracking-[0.14em] text-gold-metallic whitespace-nowrap">
+            <h1 className="hidden md:block font-regal font-extrabold text-xs md:text-sm tracking-[0.14em] text-gold-metallic whitespace-nowrap">
               CARD CLASH
             </h1>
           </div>
@@ -231,7 +231,7 @@ export default function TableControlsBar({
               aria-pressed={soundMuted}
               aria-label={soundMuted ? 'Unmute sound effects' : 'Mute sound effects'}
               title={soundMuted ? 'Unmute Sound' : 'Mute Sound'}
-              className={`min-w-[34px] min-h-[34px] px-2 rounded-lg border flex items-center justify-center transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+              className={`min-w-[34px] min-h-[34px] sm:min-w-[36px] sm:min-h-[36px] px-2 rounded-lg border flex items-center justify-center transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                 soundMuted
                   ? 'bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800'
                   : 'bg-slate-800/90 border-slate-600 text-emerald-300 hover:bg-slate-700'
@@ -261,7 +261,7 @@ export default function TableControlsBar({
                 aria-controls="table-theme-popover"
                 aria-label="Customize table theme and card back"
                 title="Table Theme & Card Back"
-                className={`min-w-[34px] min-h-[34px] px-2 rounded-lg border flex items-center gap-1.5 text-xs font-bold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                className={`min-w-[34px] min-h-[34px] sm:min-w-[36px] sm:min-h-[36px] px-2 rounded-lg border flex items-center gap-1.5 text-xs font-bold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                   themePopoverOpen
                     ? 'bg-amber-500/20 border-amber-400 text-amber-200'
                     : 'bg-slate-800/90 hover:bg-slate-700 border-slate-600 text-slate-200'
@@ -360,7 +360,7 @@ export default function TableControlsBar({
               onClick={onOpenStats}
               aria-label="Open player statistics"
               title="Statistics"
-              className="min-w-[34px] min-h-[34px] px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="min-w-[34px] min-h-[34px] sm:min-w-[36px] sm:min-h-[36px] px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
               <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -376,7 +376,7 @@ export default function TableControlsBar({
               onClick={onOpenShortcuts}
               aria-label="Open keyboard shortcuts"
               title="Keyboard Shortcuts (?)"
-              className="hidden sm:inline-flex min-w-[34px] min-h-[34px] px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-mono font-bold items-center justify-center transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="hidden sm:inline-flex min-w-[34px] min-h-[34px] sm:min-w-[36px] sm:min-h-[36px] px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-mono font-bold items-center justify-center transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
               ?
             </button>
@@ -387,7 +387,7 @@ export default function TableControlsBar({
             <button
               type="button"
               onClick={onOpenRules}
-              className="min-h-[34px] px-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[11px] sm:text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="min-h-[34px] sm:min-h-[36px] px-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[11px] sm:text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
               Rules
             </button>
@@ -399,7 +399,7 @@ export default function TableControlsBar({
               type="button"
               onClick={onOpenLogs}
               aria-label={unreadLogsCount > 0 ? `Open game logs (${unreadLogsCount} unread)` : 'Open game logs'}
-              className="relative min-h-[34px] px-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[11px] sm:text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="relative min-h-[34px] sm:min-h-[36px] px-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[11px] sm:text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
               Logs
               {unreadLogsCount > 0 && (
@@ -415,7 +415,7 @@ export default function TableControlsBar({
             <button
               type="button"
               onClick={onRequestLeave}
-              className="min-h-[34px] px-2.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-200 text-[11px] sm:text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+              className="min-h-[34px] sm:min-h-[36px] px-2.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-200 text-[11px] sm:text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
             >
               Quit
             </button>

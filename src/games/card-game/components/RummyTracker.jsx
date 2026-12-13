@@ -322,7 +322,7 @@ export default function RummyTracker({
             <button
               type="button"
               onClick={onAutoArrange}
-              className="px-2.5 py-1 min-h-[30px] rounded-lg bg-indigo-600/85 hover:bg-indigo-500 text-white text-[11px] font-bold border border-indigo-400/50 shadow transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="px-2.5 sm:px-3 py-1 min-h-[34px] sm:min-h-[36px] rounded-lg bg-indigo-600/85 hover:bg-indigo-500 text-white text-[11px] sm:text-xs font-bold border border-indigo-400/50 shadow transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
               title="Automatically arrange best melds into slots"
             >
               Auto-Arrange
@@ -333,7 +333,7 @@ export default function RummyTracker({
               type="button"
               onClick={onUndoMelds}
               disabled={!canUndo}
-              className="px-2.5 py-1 min-h-[30px] rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-600 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="px-2.5 sm:px-3 py-1 min-h-[34px] sm:min-h-[36px] rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] sm:text-xs font-bold border border-slate-600 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
               title="Return melded cards to hand"
             >
               Undo
@@ -343,7 +343,7 @@ export default function RummyTracker({
             <button
               type="button"
               onClick={onSortMelds}
-              className="px-2.5 py-1 min-h-[30px] rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-600 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="px-2.5 sm:px-3 py-1 min-h-[34px] sm:min-h-[36px] rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] sm:text-xs font-bold border border-slate-600 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
               Sort Melds
             </button>
@@ -352,7 +352,7 @@ export default function RummyTracker({
       </div>
 
       {/* 3 Meld Slots (4 : 3 : 3) */}
-      <div className="grid grid-cols-3 gap-1 sm:gap-2.5">
+      <div className="grid grid-cols-[1.28fr_1fr_1fr] gap-1 sm:gap-2.5 md:gap-3">
         {CAPACITIES.map((capacity, i) => {
           const slotCards = safeMelds[i];
           const view = slotViews[i];
@@ -418,7 +418,7 @@ export default function RummyTracker({
                 </span>
               </div>
 
-              <div className="flex justify-center items-center gap-0.5 sm:gap-1.5 min-h-[30px] sm:min-h-[42px] flex-wrap">
+              <div className="flex justify-center items-center gap-0.5 sm:gap-1.5 min-h-[34px] sm:min-h-[44px] md:min-h-[48px] lg:min-h-[52px] flex-wrap">
                 {/* Placed Mini-Cards */}
                 {slotCards.map((card) => {
                   const isCutWild = Boolean(wildRank && !card.isJoker && card.rank === wildRank);
@@ -435,7 +435,7 @@ export default function RummyTracker({
                       onKeyDown={(e) => e.stopPropagation()}
                       aria-label={`Return ${card.name} to hand`}
                       title={`Click to return ${card.name} to hand`}
-                      className={`relative rounded-md px-0.5 sm:px-1 py-0.5 min-w-[21px] sm:min-w-[32px] h-[30px] sm:h-[40px] shadow-md cursor-pointer hover:-translate-y-1 transition-transform flex flex-col items-center justify-center border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                      className={`relative rounded-md px-0.5 sm:px-1 py-0.5 min-w-[24px] h-[34px] sm:min-w-[34px] sm:h-[44px] md:min-w-[38px] md:h-[48px] lg:min-w-[42px] lg:h-[52px] shadow-md cursor-pointer hover:-translate-y-1 transition-transform flex flex-col items-center justify-center border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                         card.isJoker
                           ? 'bg-amber-100 border-amber-500 text-amber-950'
                           : isCutWild
@@ -445,15 +445,15 @@ export default function RummyTracker({
                     >
                       {card.isJoker ? (
                         <div className="flex flex-col items-center leading-none">
-                          <span className="text-[9px] font-black text-amber-700">★</span>
-                          <span className="text-[11px] font-black text-amber-950">JK</span>
+                          <span className="text-[9px] sm:text-[10px] font-black text-amber-700">★</span>
+                          <span className="text-[11px] sm:text-xs md:text-[13px] font-black text-amber-950">JK</span>
                         </div>
                       ) : (
                         <div className="flex flex-col items-center leading-none">
-                          <span className={`text-[11px] sm:text-xs font-black ${suitColor}`}>
+                          <span className={`text-[11px] sm:text-xs md:text-[13px] font-black ${suitColor}`}>
                             {card.rank}
                           </span>
-                          <span className={`text-[11px] sm:text-xs leading-none ${suitColor}`}>
+                          <span className={`text-[11px] sm:text-xs md:text-sm leading-none ${suitColor}`}>
                             {SUIT_SYMBOLS[card.suit]}
                           </span>
                         </div>
@@ -475,7 +475,7 @@ export default function RummyTracker({
                   <div
                     key={`empty-${idx}`}
                     aria-hidden="true"
-                    className="w-[20px] sm:w-[30px] h-[30px] sm:h-[40px] bg-slate-800/60 rounded-md border border-dashed border-slate-600/80"
+                    className="w-[24px] h-[34px] sm:w-[34px] sm:h-[44px] md:w-[38px] md:h-[48px] lg:w-[42px] lg:h-[52px] bg-slate-800/60 rounded-md border border-dashed border-slate-600/80"
                   />
                 ))}
               </div>

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import './chess.css'
 import Chessboard from './components/Chessboard'
+import MiniChessboard from './components/MiniChessboard'
 import PlayerBar from './components/PlayerBar'
 import SidePanel from './components/SidePanel'
 import EvalBar from './components/EvalBar'
@@ -51,8 +52,21 @@ import {
   PUZZLES,
   PUZZLE_THEMES,
   getDailyPuzzle,
+  getPuzzleTier,
   checkPuzzleMove,
 } from './chess/puzzles'
+import {
+  POCKET_PUZZLES,
+  POCKET_THEMES,
+} from './chess/pocketPuzzles'
+import {
+  parseMiniFen,
+  getMiniLegalMovesForSquare,
+  executeMiniMove,
+  applyMiniUciMove,
+  miniCoordsToSquare,
+  calculateMiniMaterialAdvantage,
+} from './chess/miniEngine'
 import {
   saveGameState,
   loadSavedGameState,
@@ -164,6 +178,7 @@ export default function ChessApp({ onBackToHub }) {
 
   // Dedicated Tactical Puzzles state (isolated from Play state)
   const dailyPuzzle = useMemo(() => getDailyPuzzle(), [])
+  const [puzzleCategory, setPuzzleCategory] = useState('standard') // 'standard' | 'pocket'
   const [activePuzzle, setActivePuzzle] = useState(() => dailyPuzzle || PUZZLES[0])
   const [puzzleState, setPuzzleState] = useState(() => {
     const p = dailyPuzzle || PUZZLES[0]
@@ -179,6 +194,9 @@ export default function ChessApp({ onBackToHub }) {
     const p = dailyPuzzle || PUZZLES[0]
     return p.fen.split(' ')[1] === 'b'
   })
+  const [puzzleTimerMode, setPuzzleTimerMode] = useState('untimed') // 'untimed' | 'blitz30' | 'rapid60'
+  const [puzzleTimerRemainingMs, setPuzzleTimerRemainingMs] = useState(0)
+  const [puzzleCleanAttempt, setPuzzleCleanAttempt] = useState(true)
 
   // Refs for StrictMode-safe side effects, async cancellation & session guards
   const historyRef = useRef(history)
@@ -1305,22 +1323,38 @@ export default function ChessApp({ onBackToHub }) {
   )
 
   // =========================================================================
-  // Dedicated Tactical Puzzles Mode Handlers
+  // Dedicated Tactical Puzzles Mode Handlers (8×8 Standard + N×N Pocket)
   // =========================================================================
+  const puzzleProgressRef = useRef(puzzleProgress)
+  useEffect(() => {
+    puzzleProgressRef.current = puzzleProgress
+  }, [puzzleProgress])
+
+  const getTimerDurationMs = useCallback((mode) => {
+    if (mode === 'blitz30') return 30000
+    if (mode === 'rapid60') return 60000
+    return 0
+  }, [])
+
   const clearPuzzleTimers = useCallback(() => {
     puzzleTimersRef.current.forEach((t) => clearTimeout(t))
     puzzleTimersRef.current = []
   }, [])
 
   const loadPuzzle = useCallback(
-    (puzzle) => {
+    (puzzle, { nextTimerMode } = {}) => {
       if (!puzzle) return
       clearPuzzleTimers()
       puzzleSessionRef.current += 1
-      const parsed = fenToGameState(puzzle.fen)
+
+      const parsed = puzzle.isPocket
+        ? parseMiniFen(puzzle.fen, puzzle.size)
+        : fenToGameState(puzzle.fen)
       if (!parsed.ok) return
 
+      const effectiveTimerMode = nextTimerMode ?? puzzleTimerMode
       setActivePuzzle(puzzle)
+      setPuzzleCategory(puzzle.isPocket ? 'pocket' : 'standard')
       setPuzzleState(parsed.state)
       setPuzzleStep(0)
       setPuzzleStatus('solving')
@@ -1328,10 +1362,80 @@ export default function ChessApp({ onBackToHub }) {
       setPuzzlePendingPromotion(null)
       setPuzzleHintArrow(null)
       setPuzzleShowHintText(false)
+      setPuzzleCleanAttempt(true)
       setPuzzleFlipped(parsed.state.turn === 'b')
+      setPuzzleTimerRemainingMs(getTimerDurationMs(effectiveTimerMode))
     },
-    [clearPuzzleTimers]
+    [clearPuzzleTimers, puzzleTimerMode, getTimerDurationMs]
   )
+
+  const handleChangePuzzleCategory = useCallback(
+    (nextCat) => {
+      setPuzzleCategory(nextCat)
+      const list = nextCat === 'pocket' ? POCKET_PUZZLES : PUZZLES
+      const solvedIds =
+        nextCat === 'pocket'
+          ? puzzleProgressRef.current.pocketSolvedIds || []
+          : puzzleProgressRef.current.solvedIds || []
+      const solvedSet = new Set(solvedIds)
+      const firstUnsolved = list.find((p) => !solvedSet.has(p.id)) || list[0]
+      loadPuzzle(firstUnsolved)
+    },
+    [loadPuzzle]
+  )
+
+  const handleChangePuzzleTimerMode = useCallback(
+    (nextMode) => {
+      setPuzzleTimerMode(nextMode)
+      if (puzzleStatus === 'timeout' && activePuzzle) {
+        loadPuzzle(activePuzzle, { nextTimerMode: nextMode })
+      } else {
+        setPuzzleTimerRemainingMs(getTimerDurationMs(nextMode))
+      }
+    },
+    [puzzleStatus, activePuzzle, loadPuzzle, getTimerDurationMs]
+  )
+
+  // Live Blitz / Rapid puzzle pressure countdown
+  const puzzleTimerTotalMs = getTimerDurationMs(puzzleTimerMode)
+  useEffect(() => {
+    if (
+      appMode !== 'puzzles' ||
+      puzzleTimerTotalMs <= 0 ||
+      (puzzleStatus !== 'solving' && puzzleStatus !== 'wrong')
+    ) {
+      return
+    }
+
+    const sessionId = puzzleSessionRef.current
+    const interval = setInterval(() => {
+      if (puzzleSessionRef.current !== sessionId) return
+      setPuzzleTimerRemainingMs((prev) => {
+        const next = Math.max(0, prev - 100)
+        if (next <= 0) {
+          clearInterval(interval)
+          setTimeout(() => {
+            if (puzzleSessionRef.current !== sessionId) return
+            setPuzzleStatus('timeout')
+            setPuzzleSelectedSquare(null)
+            setPuzzlePendingPromotion(null)
+            playChessSound('gameover', muted)
+            const cur = puzzleProgressRef.current
+            const updated = savePuzzleProgress({
+              ...cur,
+              streak: 0,
+              rating: Math.max(400, (cur.rating || 1000) - 6),
+            })
+            setPuzzleProgress(updated)
+            showToast('Time expired! Hit Retry or Next.', 'warning', '⏱')
+          }, 0)
+        }
+        return next
+      })
+    }, 100)
+
+    return () => clearInterval(interval)
+  }, [appMode, puzzleTimerTotalMs, puzzleStatus, muted, showToast])
 
   const puzzleLegalMovesForSelected = useMemo(() => {
     if (
@@ -1341,14 +1445,22 @@ export default function ChessApp({ onBackToHub }) {
     ) {
       return []
     }
+    if (activePuzzle?.isPocket) {
+      return getMiniLegalMovesForSquare(puzzleState, puzzleSelectedSquare.r, puzzleSelectedSquare.c)
+    }
     return getLegalMovesForSquare(puzzleState, puzzleSelectedSquare.r, puzzleSelectedSquare.c)
-  }, [appMode, puzzleSelectedSquare, puzzleStatus, puzzleState])
+  }, [appMode, activePuzzle?.isPocket, puzzleSelectedSquare, puzzleStatus, puzzleState])
 
   const commitPuzzleMove = useCallback(
     (move, promo = 'q') => {
       if (!activePuzzle || (puzzleStatus !== 'solving' && puzzleStatus !== 'wrong')) return
-      const fromSq = coordsToSquare(move.from.r, move.from.c)
-      const toSq = coordsToSquare(move.to.r, move.to.c)
+      const isPocket = Boolean(activePuzzle.isPocket)
+      const fromSq = isPocket
+        ? miniCoordsToSquare(move.from.r, move.from.c, puzzleState.size)
+        : coordsToSquare(move.from.r, move.from.c)
+      const toSq = isPocket
+        ? miniCoordsToSquare(move.to.r, move.to.c, puzzleState.size)
+        : coordsToSquare(move.to.r, move.to.c)
       const uci = `${fromSq}${toSq}${move.isPromotion ? promo : ''}`
 
       const res = checkPuzzleMove(activePuzzle, puzzleStep, uci)
@@ -1358,6 +1470,7 @@ export default function ChessApp({ onBackToHub }) {
       if (res.status === 'wrong') {
         playChessSound('illegal', muted)
         setPuzzleStatus('wrong')
+        setPuzzleCleanAttempt(false)
         const nextProgress = savePuzzleProgress({
           ...puzzleProgress,
           streak: 0,
@@ -1367,7 +1480,9 @@ export default function ChessApp({ onBackToHub }) {
         return
       }
 
-      const afterUserState = executeMove(puzzleState, move, promo)
+      const afterUserState = isPocket
+        ? executeMiniMove(puzzleState, move, promo)
+        : executeMove(puzzleState, move, promo)
       setPuzzleState(afterUserState)
       setPuzzleHintArrow(null)
 
@@ -1376,19 +1491,29 @@ export default function ChessApp({ onBackToHub }) {
         setPuzzleStep(res.nextStepIndex)
         setPuzzleStatus('solved')
 
-        const alreadySolved = (puzzleProgress.solvedIds || []).includes(activePuzzle.id)
+        const solvedListKey = isPocket ? 'pocketSolvedIds' : 'solvedIds'
+        const existingSolved = puzzleProgress[solvedListKey] || []
+        const alreadySolved = existingSolved.includes(activePuzzle.id)
         const nextStreak = (puzzleProgress.streak || 0) + 1
+        const tier = getPuzzleTier(activePuzzle)
+        const baseGain = tier === 'master' ? 25 : tier === 'intense' ? 18 : 12
+        const speedBonus = puzzleTimerTotalMs > 0 && puzzleCleanAttempt ? 6 : 0
+        const eloGain = alreadySolved ? 0 : baseGain + speedBonus
+
         const nextProgress = savePuzzleProgress({
           ...puzzleProgress,
-          solvedIds: [...(puzzleProgress.solvedIds || []), activePuzzle.id],
+          [solvedListKey]: [...existingSolved, activePuzzle.id],
           streak: nextStreak,
           bestStreak: Math.max(puzzleProgress.bestStreak || 0, nextStreak),
-          rating: alreadySolved
-            ? puzzleProgress.rating || 1000
-            : (puzzleProgress.rating || 1000) + 15,
+          bestTimedStreak:
+            puzzleTimerTotalMs > 0
+              ? Math.max(puzzleProgress.bestTimedStreak || 0, nextStreak)
+              : puzzleProgress.bestTimedStreak || 0,
+          rating: (puzzleProgress.rating || 1000) + eloGain,
         })
         setPuzzleProgress(nextProgress)
-        showToast(`Puzzle solved! Streak: ${nextStreak} 🔥`, 'success', '🧩')
+        const gainText = eloGain > 0 ? ` (+${eloGain} Elo)` : ''
+        showToast(`Challenge solved!${gainText} Streak: ${nextStreak} 🔥`, 'success', '🏆')
         return
       }
 
@@ -1401,7 +1526,9 @@ export default function ChessApp({ onBackToHub }) {
         const sessionId = puzzleSessionRef.current
         const t = setTimeout(() => {
           if (puzzleSessionRef.current !== sessionId) return
-          const afterOpp = applyUciMove(afterUserState, res.nextOpponentUci)
+          const afterOpp = isPocket
+            ? applyMiniUciMove(afterUserState, res.nextOpponentUci)
+            : applyUciMove(afterUserState, res.nextOpponentUci)
           if (!afterOpp) return
           setPuzzleState(afterOpp)
           setPuzzleStep(res.nextStepIndex)
@@ -1421,6 +1548,8 @@ export default function ChessApp({ onBackToHub }) {
       puzzleStep,
       puzzleState,
       puzzleProgress,
+      puzzleTimerTotalMs,
+      puzzleCleanAttempt,
       muted,
       triggerSoundForState,
       showToast,
@@ -1442,7 +1571,7 @@ export default function ChessApp({ onBackToHub }) {
         }
       }
 
-      const piece = puzzleState.board[r][c]
+      const piece = puzzleState.board?.[r]?.[c]
       if (piece && piece.color === puzzleState.turn) {
         if (
           !isDragStart &&
@@ -1464,7 +1593,9 @@ export default function ChessApp({ onBackToHub }) {
   const handlePuzzlePieceDrop = useCallback(
     (fromR, fromC, toR, toC) => {
       if (puzzleStatus !== 'solving' && puzzleStatus !== 'wrong') return
-      const moves = getLegalMovesForSquare(puzzleState, fromR, fromC)
+      const moves = activePuzzle?.isPocket
+        ? getMiniLegalMovesForSquare(puzzleState, fromR, fromC)
+        : getLegalMovesForSquare(puzzleState, fromR, fromC)
       const move = moves.find((m) => m.to.r === toR && m.to.c === toC)
       if (move) {
         if (move.isPromotion) {
@@ -1474,13 +1605,21 @@ export default function ChessApp({ onBackToHub }) {
         }
       }
     },
-    [puzzleStatus, puzzleState, commitPuzzleMove]
+    [puzzleStatus, activePuzzle?.isPocket, puzzleState, commitPuzzleMove]
   )
 
   const handlePuzzleHint = useCallback(() => {
-    if (!activePuzzle || puzzleStatus === 'solved' || puzzleStatus === 'revealed') return
+    if (
+      !activePuzzle ||
+      puzzleStatus === 'solved' ||
+      puzzleStatus === 'revealed' ||
+      puzzleStatus === 'timeout'
+    ) {
+      return
+    }
     const expectedUci = activePuzzle.solution?.[puzzleStep]
     setPuzzleShowHintText(true)
+    setPuzzleCleanAttempt(false)
     if (expectedUci && expectedUci.length >= 4) {
       setPuzzleHintArrow({
         fromSquare: expectedUci.slice(0, 2),
@@ -1495,14 +1634,18 @@ export default function ChessApp({ onBackToHub }) {
     setPuzzleStatus('revealed')
     setPuzzleShowHintText(true)
     setPuzzleHintArrow(null)
+    setPuzzleCleanAttempt(false)
 
+    const isPocket = Boolean(activePuzzle.isPocket)
     const sessionId = puzzleSessionRef.current
     const remaining = activePuzzle.solution.slice(puzzleStep)
     let runningState = puzzleState
     remaining.forEach((uci, idx) => {
       const t = setTimeout(() => {
         if (puzzleSessionRef.current !== sessionId) return
-        const next = applyUciMove(runningState, uci)
+        const next = isPocket
+          ? applyMiniUciMove(runningState, uci)
+          : applyUciMove(runningState, uci)
         if (!next) return
         runningState = next
         setPuzzleState(next)
@@ -1514,17 +1657,27 @@ export default function ChessApp({ onBackToHub }) {
   }, [activePuzzle, puzzleStatus, puzzleStep, puzzleState, clearPuzzleTimers, muted])
 
   const handleNextPuzzle = useCallback(() => {
-    const solvedSet = new Set(puzzleProgress.solvedIds || [])
-    const currentIdx = PUZZLES.findIndex((p) => p.id === activePuzzle?.id)
-    for (let offset = 1; offset <= PUZZLES.length; offset++) {
-      const candidate = PUZZLES[(currentIdx + offset) % PUZZLES.length]
+    const isPocket = puzzleCategory === 'pocket'
+    const list = isPocket ? POCKET_PUZZLES : PUZZLES
+    const solvedSet = new Set(
+      isPocket ? puzzleProgress.pocketSolvedIds || [] : puzzleProgress.solvedIds || []
+    )
+    const currentIdx = list.findIndex((p) => p.id === activePuzzle?.id)
+    for (let offset = 1; offset <= list.length; offset++) {
+      const candidate = list[(currentIdx + offset) % list.length]
       if (!solvedSet.has(candidate.id)) {
         loadPuzzle(candidate)
         return
       }
     }
-    loadPuzzle(PUZZLES[(currentIdx + 1) % PUZZLES.length])
-  }, [puzzleProgress.solvedIds, activePuzzle?.id, loadPuzzle])
+    loadPuzzle(list[(currentIdx + 1) % list.length])
+  }, [
+    puzzleCategory,
+    puzzleProgress.solvedIds,
+    puzzleProgress.pocketSolvedIds,
+    activePuzzle?.id,
+    loadPuzzle,
+  ])
 
   // =========================================================================
   // Global Keyboard Shortcuts
@@ -1701,8 +1854,11 @@ export default function ChessApp({ onBackToHub }) {
 
   const puzzlePlayerColor = activePuzzle?.fen?.split(' ')[1] === 'b' ? 'b' : 'w'
   const puzzleMaterial = useMemo(
-    () => calculateMaterialAdvantage(puzzleState.board),
-    [puzzleState.board]
+    () =>
+      activePuzzle?.isPocket
+        ? calculateMiniMaterialAdvantage(puzzleState.board)
+        : calculateMaterialAdvantage(puzzleState.board),
+    [activePuzzle?.isPocket, puzzleState.board]
   )
   const puzzleTopColor = puzzleFlipped ? 'w' : 'b'
   const puzzleBottomColor = puzzleFlipped ? 'b' : 'w'
@@ -2070,32 +2226,56 @@ export default function ChessApp({ onBackToHub }) {
               />
 
               <div className="w-full flex items-stretch justify-center">
-                <Chessboard
-                  gameState={puzzleState}
-                  flipped={puzzleFlipped}
-                  selectedSquare={puzzleSelectedSquare}
-                  legalMovesForSelected={puzzleLegalMovesForSelected}
-                  onSquareClick={handlePuzzleSquareClick}
-                  onPieceDrop={handlePuzzlePieceDrop}
-                  pendingPromotion={puzzlePendingPromotion}
-                  onSelectPromotion={(type) =>
-                    commitPuzzleMove(puzzlePendingPromotion, type)
-                  }
-                  onCancelPromotion={() => setPuzzlePendingPromotion(null)}
-                  disabled={
-                    puzzleStatus !== 'solving' && puzzleStatus !== 'wrong'
-                  }
-                  gameMode="ai"
-                  playerColor={puzzlePlayerColor}
-                  playerRating={puzzleProgress.rating || 1000}
-                  showGameOverModal={false}
-                  hintArrow={puzzleHintArrow}
-                  boardThemeId={boardThemeId}
-                  pieceStyleId={pieceStyleId}
-                  isPuzzleMode={true}
-                  puzzleStatus={puzzleStatus}
-                  muted={muted}
-                />
+                {activePuzzle?.isPocket ? (
+                  <MiniChessboard
+                    gameState={puzzleState}
+                    flipped={puzzleFlipped}
+                    selectedSquare={puzzleSelectedSquare}
+                    legalMovesForSelected={puzzleLegalMovesForSelected}
+                    onSquareClick={handlePuzzleSquareClick}
+                    onPieceDrop={handlePuzzlePieceDrop}
+                    pendingPromotion={puzzlePendingPromotion}
+                    onSelectPromotion={(type) =>
+                      commitPuzzleMove(puzzlePendingPromotion, type)
+                    }
+                    onCancelPromotion={() => setPuzzlePendingPromotion(null)}
+                    disabled={
+                      puzzleStatus !== 'solving' && puzzleStatus !== 'wrong'
+                    }
+                    hintArrow={puzzleHintArrow}
+                    boardThemeId={boardThemeId}
+                    pieceStyleId={pieceStyleId}
+                    puzzleStatus={puzzleStatus}
+                    muted={muted}
+                  />
+                ) : (
+                  <Chessboard
+                    gameState={puzzleState}
+                    flipped={puzzleFlipped}
+                    selectedSquare={puzzleSelectedSquare}
+                    legalMovesForSelected={puzzleLegalMovesForSelected}
+                    onSquareClick={handlePuzzleSquareClick}
+                    onPieceDrop={handlePuzzlePieceDrop}
+                    pendingPromotion={puzzlePendingPromotion}
+                    onSelectPromotion={(type) =>
+                      commitPuzzleMove(puzzlePendingPromotion, type)
+                    }
+                    onCancelPromotion={() => setPuzzlePendingPromotion(null)}
+                    disabled={
+                      puzzleStatus !== 'solving' && puzzleStatus !== 'wrong'
+                    }
+                    gameMode="ai"
+                    playerColor={puzzlePlayerColor}
+                    playerRating={puzzleProgress.rating || 1000}
+                    showGameOverModal={false}
+                    hintArrow={puzzleHintArrow}
+                    boardThemeId={boardThemeId}
+                    pieceStyleId={pieceStyleId}
+                    isPuzzleMode={true}
+                    puzzleStatus={puzzleStatus}
+                    muted={muted}
+                  />
+                )}
               </div>
 
               <PlayerBar
@@ -2124,9 +2304,11 @@ export default function ChessApp({ onBackToHub }) {
 
             {/* Puzzles Mode Right Column */}
             <PuzzlePanel
-              puzzles={PUZZLES}
-              themes={PUZZLE_THEMES}
-              dailyPuzzleId={dailyPuzzle?.id}
+              puzzleCategory={puzzleCategory}
+              onChangeCategory={handleChangePuzzleCategory}
+              puzzles={puzzleCategory === 'pocket' ? POCKET_PUZZLES : PUZZLES}
+              themes={puzzleCategory === 'pocket' ? POCKET_THEMES : PUZZLE_THEMES}
+              dailyPuzzleId={puzzleCategory === 'pocket' ? null : dailyPuzzle?.id}
               activePuzzle={activePuzzle}
               puzzleStatus={puzzleStatus}
               puzzleStep={puzzleStep}
@@ -2134,6 +2316,10 @@ export default function ChessApp({ onBackToHub }) {
               playerTurnColor={puzzlePlayerColor}
               puzzleProgress={puzzleProgress}
               showHintText={puzzleShowHintText}
+              timerMode={puzzleTimerMode}
+              timerRemainingMs={puzzleTimerRemainingMs}
+              timerTotalMs={puzzleTimerTotalMs}
+              onChangeTimerMode={handleChangePuzzleTimerMode}
               onSelectPuzzle={loadPuzzle}
               onRequestHint={handlePuzzleHint}
               onRevealSolution={handlePuzzleRevealSolution}

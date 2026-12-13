@@ -57,7 +57,7 @@ function MiniCardFace({ card, wildRank, zIndex = 1 }) {
   const wild = isCardWild(card, wildRank);
   return (
     <div
-      className={`w-12 h-[72px] sm:w-14 sm:h-[84px] shrink-0 rounded-lg overflow-hidden bg-white shadow-md relative select-none border ${
+      className={`w-[52px] h-[78px] sm:w-[60px] sm:h-[90px] lg:w-[68px] lg:h-[102px] shrink-0 rounded-lg overflow-hidden bg-white shadow-md relative select-none border ${
         wild ? 'border-amber-400 ring-2 ring-amber-400/50 card-wild-glow' : 'border-slate-300'
       }`}
       style={{ zIndex }}

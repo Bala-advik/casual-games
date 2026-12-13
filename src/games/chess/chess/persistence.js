@@ -324,10 +324,12 @@ export function recordGameResult(resultPayload = {}) {
 function defaultPuzzleProgress() {
   return {
     solvedIds: [],
+    pocketSolvedIds: [],
     failedIds: [],
     rating: 1000,
     streak: 0,
     bestStreak: 0,
+    bestTimedStreak: 0,
     dailyCompletedDate: null,
   }
 }
@@ -343,6 +345,7 @@ export function loadPuzzleProgress() {
       ...defaultPuzzleProgress(),
       ...parsed,
       solvedIds: Array.isArray(parsed.solvedIds) ? parsed.solvedIds : [],
+      pocketSolvedIds: Array.isArray(parsed.pocketSolvedIds) ? parsed.pocketSolvedIds : [],
       failedIds: Array.isArray(parsed.failedIds) ? parsed.failedIds : [],
     }
   } catch (err) {
@@ -357,6 +360,9 @@ export function savePuzzleProgress(progress) {
     ...(progress || {}),
     solvedIds: Array.isArray(progress?.solvedIds)
       ? Array.from(new Set(progress.solvedIds))
+      : [],
+    pocketSolvedIds: Array.isArray(progress?.pocketSolvedIds)
+      ? Array.from(new Set(progress.pocketSolvedIds))
       : [],
     failedIds: Array.isArray(progress?.failedIds)
       ? Array.from(new Set(progress.failedIds))

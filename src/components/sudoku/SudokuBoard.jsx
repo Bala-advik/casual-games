@@ -236,6 +236,7 @@ export function SudokuBoard({
   movesLeft = null,
   lastShatteredCells = null,
   shakeCell = null,
+  completedWave = null,
 }) {
   const size = puzzleData?.size ?? board?.length ?? 9;
   const mode = puzzleData?.mode ?? 'classic';
@@ -296,15 +297,15 @@ export function SudokuBoard({
   const targetIce = puzzleData.targetIce ?? 0;
   const isLowMoves = mode === 'icebreaker' && typeof movesLeft === 'number' && movesLeft <= 3;
 
-  // Explicit responsive board width so mobile (375px) never overflows and desktop flex-row stays crisp
+  // Explicit responsive board width bounded by both vw and dvh on mobile (< lg) so play fits in 100dvh with zero scroll
   const boardWidthClass =
     size === 3
-      ? 'w-[min(calc(100vw-24px),340px)]'
+      ? 'w-[min(calc(100vw-20px),calc(100dvh-240px),340px)] sm:w-[min(calc(100vw-32px),calc(100dvh-296px),340px)] lg:w-[340px]'
       : size === 4
-      ? 'w-[min(calc(100vw-24px),390px)]'
+      ? 'w-[min(calc(100vw-20px),calc(100dvh-240px),390px)] sm:w-[min(calc(100vw-32px),calc(100dvh-296px),390px)] lg:w-[390px]'
       : size === 6
-      ? 'w-[min(calc(100vw-24px),445px)]'
-      : 'w-[min(calc(100vw-24px),500px)]';
+      ? 'w-[min(calc(100vw-20px),calc(100dvh-240px),445px)] sm:w-[min(calc(100vw-32px),calc(100dvh-296px),445px)] lg:w-[445px]'
+      : 'w-[min(calc(100vw-20px),calc(100dvh-240px),500px)] sm:w-[min(calc(100vw-32px),calc(100dvh-296px),500px)] lg:w-[500px]';
 
   // Crisp numeral typography scaled cleanly per grid size
   const digitTextClass =
@@ -360,7 +361,7 @@ export function SudokuBoard({
 
       {/* Top Status Pill seated above the board */}
       <div
-        className={`w-[92%] sm:w-[86%] flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-5 py-1.5 rounded-t-xl border border-b-0 text-[11px] sm:text-[13px] whitespace-nowrap shadow-md backdrop-blur-sm ${statusPillBg}`}
+        className={`w-[92%] sm:w-[86%] flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-5 py-1 sm:py-1.5 rounded-t-xl border border-b-0 text-[11px] sm:text-[13px] whitespace-nowrap shadow-md backdrop-blur-sm ${statusPillBg}`}
       >
         {mode === 'icebreaker' ? (
           <>
@@ -434,6 +435,8 @@ export function SudokuBoard({
             const isConflict = conflictSet.has(key);
             const isShattered = shatteredSet.has(key);
             const isShaking = shakeRef?.row === r && shakeRef?.col === c;
+            const waveDelayMs = completedWave?.cells?.[key];
+            const isWaveAnimating = typeof waveDelayMs === 'number';
 
             const regionId = regions?.[r]?.[c] ?? 0;
             const isPeer =
@@ -526,6 +529,16 @@ export function SudokuBoard({
                   className={`pointer-events-none absolute inset-0 transition-colors duration-100 ${overlayClass}`}
                   aria-hidden="true"
                 />
+
+                {/* Completed Row / Column / Region Celebratory Wave Glow */}
+                {isWaveAnimating && (
+                  <div
+                    key={`wave-${completedWave.id}`}
+                    className="pointer-events-none absolute inset-0 z-[5] animate-sudoku-unit-wave"
+                    style={{ animationDelay: `${waveDelayMs}ms` }}
+                    aria-hidden="true"
+                  />
+                )}
                 {/* Solid Ice Block (iceLevel === 2) */}
                 {iceLevel === 2 && (
                   <div className="absolute inset-0 flex items-center justify-center">
@@ -543,7 +556,11 @@ export function SudokuBoard({
                 {/* Main Numeral */}
                 {val > 0 && iceLevel !== 2 && (
                   <span
-                    className={`relative z-10 leading-none tabular-nums ${digitTextClass} ${digitColorClass}`}
+                    key={isWaveAnimating ? `num-wave-${completedWave.id}` : 'num'}
+                    className={`relative z-10 leading-none tabular-nums ${digitTextClass} ${digitColorClass} ${
+                      isWaveAnimating ? 'animate-sudoku-unit-digit' : ''
+                    }`}
+                    style={isWaveAnimating ? { animationDelay: `${waveDelayMs}ms` } : undefined}
                   >
                     {val}
                   </span>

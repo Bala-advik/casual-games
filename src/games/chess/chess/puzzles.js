@@ -1,26 +1,47 @@
 /**
- * Curated Tactical Puzzles (26 verified puzzles across themes & ratings).
+ * Curated Tactical Puzzles (40 verified 8×8 puzzles across Classic, Intense, and Master/GM tiers).
  * Every FEN and UCI solution sequence is strictly legal and programmatically verified.
  *
  * Solution convention:
- * - Even indices (0, 2, 4) are the player's moves.
- * - Odd indices (1, 3) are forced opponent responses.
+ * - Even indices (0, 2, 4, 6) are the player's moves.
+ * - Odd indices (1, 3, 5) are forced opponent responses.
  */
+
+export const PUZZLE_TIERS = [
+  { id: 'all', label: 'All Tiers', eloRange: '650–2500+' },
+  { id: 'classic', label: 'Classic', eloRange: '650–1250' },
+  { id: 'intense', label: 'Intense', eloRange: '1300–1850' },
+  { id: 'master', label: 'Master / GM', eloRange: '1900–2500+' },
+]
 
 export const PUZZLE_THEMES = [
   'All',
   'Mate in 1',
   'Mate in 2',
   'Mate in 3',
+  'Mate in 4',
   'Back Rank',
   'Fork',
   'Pin',
   'Skewer',
   'Discovered Attack',
+  'Double Check',
+  'Deflection',
+  'Decoy',
   'Smothered Mate',
   'Sacrifice',
+  'Promotion',
   'Endgame',
 ]
+
+export function getPuzzleTier(puzzle) {
+  if (!puzzle) return 'classic'
+  if (puzzle.tier) return puzzle.tier
+  const elo = Number(puzzle.rating) || 1000
+  if (elo >= 1900) return 'master'
+  if (elo >= 1300) return 'intense'
+  return 'classic'
+}
 
 export const PUZZLES = [
   {
@@ -334,6 +355,191 @@ export const PUZZLES = [
     solution: ['h3h7', 'g8h7', 'e3h3', 'h7g8', 'h3h8'],
     hint: 'Sacrifice the queen on h7 to open the h-file for your rook, aided by the c3 bishop.',
     description: 'White to move and force checkmate in 3.',
+  },
+  // =========================================================================
+  // Intense & Master/GM Tier Additions (puz-27 through puz-40)
+  // =========================================================================
+  {
+    id: 'puz-27',
+    title: 'Damiano’s Rook Sacrifice',
+    theme: 'Sacrifice',
+    themes: ['Sacrifice', 'Mate in 3'],
+    rating: 1750,
+    tier: 'intense',
+    difficulty: 'advanced',
+    fen: '5rk1/5pp1/6P1/8/8/7R/4QPPP/6K1 w - - 0 1',
+    solution: ['h3h8', 'g8h8', 'e2h5', 'h8g8', 'h5h7'],
+    hint: 'Sacrifice your rook on h8 to drag the king out, then swing the queen to h5.',
+    description: 'White to move and execute Damiano’s classic Mate in 3.',
+  },
+  {
+    id: 'puz-28',
+    title: 'Grandmaster Anastasia (Mate in 4)',
+    theme: 'Mate in 4',
+    themes: ['Mate in 4', 'Sacrifice'],
+    rating: 2250,
+    tier: 'master',
+    difficulty: 'master',
+    fen: 'r4rk1/5ppp/2N5/2r4Q/8/3R4/5PPP/6K1 w - - 0 1',
+    solution: ['c6e7', 'g8h8', 'h5h7', 'h8h7', 'd3h3', 'c5h5', 'h3h5'],
+    hint: 'Drive the king to the corner with Ne7+, sacrifice the queen on h7, then lift your rook to the h-file.',
+    description: 'Master Challenge — White to move and force Anastasia’s Mate in 4.',
+  },
+  {
+    id: 'puz-29',
+    title: 'Black’s Philidor Legacy',
+    theme: 'Smothered Mate',
+    themes: ['Smothered Mate', 'Mate in 3', 'Sacrifice', 'Double Check'],
+    rating: 1850,
+    tier: 'intense',
+    difficulty: 'advanced',
+    fen: '6k1/5ppp/1q6/8/8/8/5nPP/5RK1 b - - 0 1',
+    solution: ['f2h3', 'g1h1', 'b6g1', 'f1g1', 'h3f2'],
+    hint: 'Unleash a discovered double check with Nh3++, then sacrifice your queen on g1.',
+    description: 'Black to move and execute the 3-move smothered mate.',
+  },
+  {
+    id: 'puz-30',
+    title: 'Réti’s Immortal Queen Sacrifice',
+    theme: 'Decoy',
+    themes: ['Decoy', 'Double Check', 'Sacrifice', 'Mate in 3'],
+    rating: 2000,
+    tier: 'master',
+    difficulty: 'master',
+    fen: 'r1b1kb1r/ppp2ppp/8/8/3Q4/8/PPPB1PPP/2KR4 w - - 0 1',
+    solution: ['d4d8', 'e8d8', 'd2g5', 'd8e8', 'd1d8'],
+    hint: 'Decoy the Black king onto d8 with a stunning queen sacrifice, then unleash a double check.',
+    description: 'Richard Réti (1910) — White to move and force checkmate in 3.',
+  },
+  {
+    id: 'puz-31',
+    title: 'Back-Rank Promotion Massacre',
+    theme: 'Promotion',
+    themes: ['Promotion', 'Sacrifice', 'Back Rank', 'Mate in 3'],
+    rating: 2150,
+    tier: 'master',
+    difficulty: 'master',
+    fen: 'qr2r1k1/3P1ppp/8/8/8/8/4QPPP/3RR1K1 w - - 0 1',
+    solution: ['e2e8', 'b8e8', 'e1e8', 'a8e8', 'd7e8q'],
+    hint: 'Sacrifice both your queen and rook on e8 so your d7 pawn promotes with checkmate!',
+    description: 'Master Challenge — Sacrifice everything on e8 for a promotion Mate in 3.',
+  },
+  {
+    id: 'puz-32',
+    title: 'Back-Rank Queen Deflection',
+    theme: 'Deflection',
+    themes: ['Deflection', 'Back Rank', 'Mate in 2'],
+    rating: 1550,
+    tier: 'intense',
+    difficulty: 'intermediate',
+    fen: '3r2k1/5ppp/8/2q5/8/B7/5PPP/3R2K1 w - - 0 1',
+    solution: ['d1d8', 'c5f8', 'd8f8'],
+    hint: 'Black’s queen cannot defend the back rank forever — crash through on d8.',
+    description: 'White to move and force back-rank checkmate in 2.',
+  },
+  {
+    id: 'puz-33',
+    title: 'Alekhine’s Gun (Mate in 4)',
+    theme: 'Mate in 4',
+    themes: ['Mate in 4', 'Sacrifice', 'Promotion', 'Back Rank'],
+    rating: 2500,
+    tier: 'master',
+    difficulty: 'master',
+    fen: 'rrq3k1/3P1ppp/8/8/8/4Q3/4RPPP/4R1K1 w - - 0 1',
+    solution: ['e3e8', 'c8e8', 'e2e8', 'b8e8', 'e1e8', 'a8e8', 'd7e8q'],
+    hint: 'Fire every piece in your e-file battery — queen, rook, rook — then promote on e8!',
+    description: 'Grandmaster Challenge (2500 Elo) — Quadruple sacrifice Mate in 4.',
+  },
+  {
+    id: 'puz-34',
+    title: 'Black’s Anastasia Sacrifice',
+    theme: 'Sacrifice',
+    themes: ['Sacrifice', 'Mate in 3'],
+    rating: 1950,
+    tier: 'master',
+    difficulty: 'master',
+    fen: '6k1/5ppp/3r4/8/7q/2n5/5PPP/R4RK1 b - - 0 1',
+    solution: ['c3e2', 'g1h1', 'h4h2', 'h1h2', 'd6h6'],
+    hint: 'Force the White king into the corner with Ne2+, then sacrifice your queen on h2.',
+    description: 'Black to move and complete Anastasia’s Mate in 3.',
+  },
+  {
+    id: 'puz-35',
+    title: 'Black’s Réti Double Check',
+    theme: 'Double Check',
+    themes: ['Double Check', 'Decoy', 'Sacrifice', 'Mate in 3'],
+    rating: 2050,
+    tier: 'master',
+    difficulty: 'master',
+    fen: '2kr4/pppb1ppp/8/3q4/8/8/PPP2PPP/R1B1KB1R b - - 0 1',
+    solution: ['d5d1', 'e1d1', 'd7g4', 'd1e1', 'd8d1'],
+    hint: 'Lure White’s king to d1 with a queen sacrifice, then strike with a discovered double check.',
+    description: 'Master Challenge — Black to move and force checkmate in 3.',
+  },
+  {
+    id: 'puz-36',
+    title: 'Underpromotion Mate Study',
+    theme: 'Promotion',
+    themes: ['Promotion', 'Endgame', 'Mate in 1'],
+    rating: 1800,
+    tier: 'intense',
+    difficulty: 'advanced',
+    fen: '6br/5Prk/6pp/8/8/8/8/6K1 w - - 0 1',
+    solution: ['f7f8n'],
+    hint: 'Promoting to a queen does not even give check! Which minor piece delivers instant checkmate?',
+    description: 'Endgame Study — Underpromote to a knight for immediate checkmate.',
+  },
+  {
+    id: 'puz-37',
+    title: 'Black’s Damiano Assault',
+    theme: 'Sacrifice',
+    themes: ['Sacrifice', 'Mate in 3'],
+    rating: 1800,
+    tier: 'intense',
+    difficulty: 'advanced',
+    fen: '6k1/4qppp/7r/8/8/6p1/5PP1/5RK1 b - - 0 1',
+    solution: ['h6h1', 'g1h1', 'e7h4', 'h1g1', 'h4h2'],
+    hint: 'Sacrifice your rook on h1 to expose White’s king to your queen and g3 pawn.',
+    description: 'Black to move and execute Damiano’s Mate in 3.',
+  },
+  {
+    id: 'puz-38',
+    title: 'Black’s H-File Rook Lift',
+    theme: 'Mate in 3',
+    themes: ['Mate in 3', 'Sacrifice'],
+    rating: 1950,
+    tier: 'master',
+    difficulty: 'master',
+    fen: '6k1/ppp2ppp/2b1r2q/8/8/1P4P1/PB3P1P/R4RK1 b - - 0 1',
+    solution: ['h6h2', 'g1h2', 'e6h6', 'h2g1', 'h6h1'],
+    hint: 'Sacrifice your queen on h2 to open the h-file for your rook, backed by the c6 bishop.',
+    description: 'Master Challenge — Black to move and force checkmate in 3.',
+  },
+  {
+    id: 'puz-39',
+    title: 'Deflection Overload Strike',
+    theme: 'Deflection',
+    themes: ['Deflection', 'Sacrifice', 'Back Rank'],
+    rating: 1700,
+    tier: 'intense',
+    difficulty: 'advanced',
+    fen: 'r3r1k1/pp3ppp/8/3q4/8/2Q5/PP3PPP/3RR1K1 w - - 0 1',
+    solution: ['e1e8', 'a8e8', 'd1d5'],
+    hint: 'Black’s e8 rook is pinned to back-rank duty — trade on e8 to leave the d5 queen undefended.',
+    description: 'White to move and win Black’s queen via back-rank deflection.',
+  },
+  {
+    id: 'puz-40',
+    title: 'Black’s Grandmaster Anastasia (Mate in 4)',
+    theme: 'Mate in 4',
+    themes: ['Mate in 4', 'Sacrifice'],
+    rating: 2350,
+    tier: 'master',
+    difficulty: 'master',
+    fen: '6k1/5ppp/3r4/8/2R4q/2n5/5PPP/R4RK1 b - - 0 1',
+    solution: ['c3e2', 'g1h1', 'h4h2', 'h1h2', 'd6h6', 'c4h4', 'h6h4'],
+    hint: 'Force the White king into the corner, sacrifice your queen on h2, then smash through the rook block.',
+    description: 'Grandmaster Challenge (2350 Elo) — Black to move and force Mate in 4.',
   },
 ]
 

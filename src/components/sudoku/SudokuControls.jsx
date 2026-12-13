@@ -191,21 +191,21 @@ export function SudokuControls({
   return (
     <aside
       aria-label="Sudoku Controls"
-      className="w-full max-w-[500px] lg:w-[248px] xl:w-[264px] flex flex-col gap-2 sm:gap-3 lg:gap-4 select-none"
+      className="w-full max-w-[500px] lg:w-[248px] xl:w-[264px] flex flex-col gap-1.5 sm:gap-2.5 lg:gap-4 select-none shrink-0"
     >
-      {/* Mode Info Card (compact horizontal bar on mobile, framed card on desktop) */}
+      {/* Mode Info Card (compact single-row bar on mobile, framed card on desktop) */}
       <div className="w-full rounded-md bg-[#0e1526]/92 border border-slate-400/55 shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-sm overflow-hidden">
-        <div className="px-3 py-2 lg:px-4 lg:pt-3.5 lg:pb-3 flex flex-row lg:flex-col items-center justify-between lg:justify-center gap-2 text-left lg:text-center">
+        <div className="px-2.5 py-1.5 lg:px-4 lg:pt-3.5 lg:pb-3 flex flex-row lg:flex-col items-center justify-between lg:justify-center gap-2 text-left lg:text-center">
           <div className="flex items-center gap-2 lg:justify-center min-w-0">
-            <ModeBadgeIcon mode={mode} className="w-6 h-6 lg:w-7 lg:h-7 shrink-0" />
-            <div className="min-w-0">
-              <h2 className="text-base sm:text-lg lg:text-[22px] font-bold tracking-tight text-white leading-tight truncate">
+            <ModeBadgeIcon mode={mode} className="w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 shrink-0" />
+            <div className="min-w-0 flex items-baseline gap-1.5 lg:block">
+              <h2 className="text-sm sm:text-base lg:text-[22px] font-bold tracking-tight text-white leading-tight truncate">
                 {getModeTitle(mode, size)}
               </h2>
-              <div className="flex items-center gap-1.5 text-[11px] lg:justify-center lg:mt-1 lg:text-[13px] text-slate-300/90">
+              <div className="flex items-center gap-1.5 text-[11px] lg:justify-center lg:mt-1 lg:text-[13px] text-slate-300/90 shrink-0">
                 <span>{formatDifficulty(difficulty)}</span>
                 {puzzleData?.dateKey && (
-                  <span className="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-semibold">
+                  <span className="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[9px] sm:text-[10px] font-semibold">
                     Daily
                   </span>
                 )}
@@ -214,13 +214,13 @@ export function SudokuControls({
           </div>
 
           {/* Mobile inline timer + mistakes */}
-          <div className="flex lg:hidden items-center gap-2 shrink-0 text-xs">
+          <div className="flex lg:hidden items-center gap-1.5 shrink-0 text-[11px] sm:text-xs">
             <button
               type="button"
               onClick={onTogglePause}
               disabled={!onTogglePause}
               title={isPaused ? 'Resume timer' : 'Pause timer'}
-              className={`flex items-center gap-1 px-2 py-1 rounded transition-colors cursor-pointer ${
+              className={`flex items-center gap-1 px-2 py-0.5 sm:py-1 rounded transition-colors cursor-pointer ${
                 isPaused
                   ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40'
                   : 'bg-[#0a101e]/80 text-slate-200 hover:bg-slate-700/45 border border-slate-600/40'
@@ -238,8 +238,8 @@ export function SudokuControls({
               )}
               <span className="font-semibold tabular-nums">{formatTime(elapsedSec)}</span>
             </button>
-            <div className="flex items-center gap-1 px-1.5 py-1 text-slate-300">
-              <span className="text-slate-400 text-[11px]">Err:</span>
+            <div className="flex items-center gap-1 px-1 py-0.5 text-slate-300">
+              <span className="text-slate-400 text-[10px] sm:text-[11px]">Err:</span>
               <span className={`font-bold tabular-nums ${mistakes > 0 ? 'text-rose-300' : 'text-slate-100'}`}>
                 {mistakes}
               </span>
@@ -295,7 +295,7 @@ export function SudokuControls({
           type="button"
           onClick={onToggleNotes}
           aria-pressed={notesMode}
-          className={`flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-1 px-2 lg:px-3 py-2 lg:py-2.5 min-h-[44px] rounded-lg border text-[11px] sm:text-xs lg:text-[13px] font-medium transition-all duration-150 cursor-pointer ${
+          className={`flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-0.5 lg:gap-1 px-1.5 lg:px-3 py-1.5 lg:py-2.5 min-h-[40px] lg:min-h-[44px] rounded-lg border text-[10px] sm:text-xs lg:text-[13px] font-medium transition-all duration-150 cursor-pointer ${
             notesMode
               ? 'bg-sky-500/20 border-cyan-400/80 text-cyan-100 shadow-[0_0_14px_rgba(56,189,248,0.28)]'
               : 'bg-[#172134]/90 border-slate-500/50 text-slate-200 hover:bg-[#21304b] hover:border-slate-400/70'
@@ -317,7 +317,7 @@ export function SudokuControls({
             <span>Notes</span>
           </span>
           <span
-            className={`px-1.5 py-0.5 rounded text-[9px] lg:text-[10px] font-bold uppercase tracking-wider ${
+            className={`px-1.5 py-[1px] lg:py-0.5 rounded text-[8.5px] lg:text-[10px] font-bold uppercase tracking-wider leading-tight ${
               notesMode
                 ? 'bg-cyan-400 text-slate-950'
                 : 'bg-slate-700/80 text-slate-400'
@@ -331,7 +331,7 @@ export function SudokuControls({
         <button
           type="button"
           onClick={onErase}
-          className="flex flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2 px-2 lg:px-3 py-2 lg:py-2.5 min-h-[44px] rounded-lg bg-[#172134]/90 border border-slate-500/50 text-slate-200 hover:bg-[#21304b] hover:border-slate-400/70 active:scale-[0.98] text-[11px] sm:text-xs lg:text-[13px] font-medium transition-all duration-150 cursor-pointer"
+          className="flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-2 px-1.5 lg:px-3 py-1.5 lg:py-2.5 min-h-[40px] lg:min-h-[44px] rounded-lg bg-[#172134]/90 border border-slate-500/50 text-slate-200 hover:bg-[#21304b] hover:border-slate-400/70 active:scale-[0.98] text-[10px] sm:text-xs lg:text-[13px] font-medium transition-all duration-150 cursor-pointer"
         >
           <svg
             className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0"
@@ -354,7 +354,7 @@ export function SudokuControls({
           type="button"
           onClick={onUndo}
           disabled={!canUndo}
-          className={`flex flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2 px-2 lg:px-3 py-2 lg:py-2.5 min-h-[44px] rounded-lg border text-[11px] sm:text-xs lg:text-[13px] font-medium transition-all duration-150 ${
+          className={`flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-2 px-1.5 lg:px-3 py-1.5 lg:py-2.5 min-h-[40px] lg:min-h-[44px] rounded-lg border text-[10px] sm:text-xs lg:text-[13px] font-medium transition-all duration-150 ${
             canUndo
               ? 'bg-[#172134]/90 border-slate-500/50 text-slate-200 hover:bg-[#21304b] hover:border-slate-400/70 active:scale-[0.98] cursor-pointer'
               : 'bg-[#121929]/60 border-slate-700/40 text-slate-500 cursor-not-allowed'
@@ -380,7 +380,7 @@ export function SudokuControls({
           type="button"
           onClick={onHint}
           disabled={hintsLeft <= 0}
-          className={`flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-1 px-2 lg:px-3 py-2 lg:py-2.5 min-h-[44px] rounded-lg border text-[11px] sm:text-xs lg:text-[13px] font-medium transition-all duration-150 ${
+          className={`flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-0.5 lg:gap-1 px-1.5 lg:px-3 py-1.5 lg:py-2.5 min-h-[40px] lg:min-h-[44px] rounded-lg border text-[10px] sm:text-xs lg:text-[13px] font-medium transition-all duration-150 ${
             hintsLeft > 0
               ? 'bg-[#172134]/90 border-slate-500/50 text-slate-200 hover:bg-[#21304b] hover:border-amber-400/60 active:scale-[0.98] cursor-pointer'
               : 'bg-[#121929]/60 border-slate-700/40 text-slate-500 cursor-not-allowed'
@@ -403,7 +403,7 @@ export function SudokuControls({
             <span>Hint</span>
           </span>
           <span
-            className={`min-w-[18px] h-[18px] lg:min-w-[20px] lg:h-[20px] px-1 rounded-full flex items-center justify-center text-[10px] lg:text-[11px] font-bold tabular-nums ${
+            className={`min-w-[16px] h-[16px] lg:min-w-[20px] lg:h-[20px] px-1 rounded-full flex items-center justify-center text-[9.5px] lg:text-[11px] font-bold tabular-nums ${
               hintsLeft > 0
                 ? 'bg-amber-400/20 text-amber-200 border border-amber-300/40'
                 : 'bg-slate-800 text-slate-500'
@@ -429,13 +429,13 @@ export function SudokuControls({
               type="button"
               onClick={() => onDigitInput?.(digit)}
               aria-label={`Enter ${digit}${remaining !== null ? `, ${remaining} remaining` : ''}`}
-              className={`relative flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-0 min-w-0 px-0 h-[48px] sm:h-[54px] lg:h-[62px] rounded-lg lg:rounded-xl border transition-all duration-120 cursor-pointer ${
+              className={`relative flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-0 min-w-0 px-0 h-[44px] sm:h-[52px] lg:h-[62px] rounded-lg lg:rounded-xl border transition-all duration-120 cursor-pointer ${
                 isDepleted
                   ? 'bg-[#10203e]/55 border-[#203a6b]/45 text-slate-400/60 opacity-45 hover:opacity-70'
                   : 'bg-[#162d59] hover:bg-[#1e3d78] active:bg-[#122549] border-[#2d5396]/85 text-white shadow-[0_3px_0_#09142c,0_6px_14px_rgba(0,0,0,0.32)] active:translate-y-[1px] active:shadow-[0_1px_0_#09142c]'
               }`}
             >
-              <span className="text-base sm:text-xl lg:text-[28px] font-bold leading-none tabular-nums">
+              <span className="text-[15px] sm:text-xl lg:text-[28px] font-bold leading-none tabular-nums">
                 {digit}
               </span>
 

@@ -474,7 +474,8 @@ export default function Chessboard({
 
       const dx = e.clientX - drag.startX
       const dy = e.clientY - drag.startY
-      const isNowDragging = drag.isDragging || Math.hypot(dx, dy) > 4
+      const dragThreshold = drag.isTouch ? 12 : 4
+      const isNowDragging = drag.isDragging || Math.hypot(dx, dy) > dragThreshold
       drag.isDragging = isNowDragging
       const touchOffsetY = drag.isTouch && isNowDragging ? -20 : 0
       const hovered = toSq(e.clientX, e.clientY, touchOffsetY)
@@ -710,6 +711,7 @@ export default function Chessboard({
         if (premoveSelected) {
           const validTarget = premoveTargets.some((t) => t.r === r && t.c === c)
           if (validTarget) {
+            e.preventDefault()
             onSetPremove({
               from: { r: premoveSelected.r, c: premoveSelected.c },
               to: { r, c },
@@ -806,6 +808,7 @@ export default function Chessboard({
         })
         setIsDragSessionActive(true)
       } else {
+        e.preventDefault()
         onSquareClick(r, c, false)
       }
     },

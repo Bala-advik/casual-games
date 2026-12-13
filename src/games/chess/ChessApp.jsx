@@ -1708,7 +1708,7 @@ export default function ChessApp({ onBackToHub }) {
   const puzzleBottomColor = puzzleFlipped ? 'b' : 'w'
 
   return (
-    <div className="chess-game-root chess-club-bg min-h-dvh lg:h-dvh text-stone-100 flex flex-col overflow-x-hidden lg:overflow-hidden">
+    <div className="chess-game-root chess-club-bg min-h-screen lg:h-dvh text-stone-100 flex flex-col overflow-x-clip lg:overflow-hidden">
       {/* Top Navbar */}
       <header className="chess-navbar px-2.5 sm:px-5 py-2 sm:py-2.5 shrink-0 z-20">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
@@ -1857,7 +1857,7 @@ export default function ChessApp({ onBackToHub }) {
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 flex flex-col lg:flex-row items-center lg:items-center justify-start lg:justify-center gap-3 sm:gap-4 lg:gap-6 min-h-0 overflow-y-auto lg:overflow-visible">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 flex flex-col lg:flex-row items-center lg:items-center justify-start lg:justify-center gap-3 sm:gap-4 lg:gap-6 min-h-0 overflow-visible">
         {appMode === 'play' ? (
           <>
             {/* Left Column: Top Player Bar + (EvalBar + Board) + Bottom Player Bar */}

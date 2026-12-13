@@ -86,14 +86,14 @@ export default function PlayerBar({
 
   return (
     <div
-      className={`w-full flex items-center justify-between gap-2 px-2.5 sm:px-3.5 py-2 rounded-xl transition-all duration-200 ${
+      className={`relative w-full flex items-center justify-between gap-2 px-2.5 sm:px-3.5 py-2 rounded-xl transition-colors duration-200 ${
         isActiveTurn ? 'chess-player-bar-active' : 'chess-player-bar'
       }`}
     >
       {/* Left: Avatar + Name + Captured Pieces */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         <div
-          className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 border shadow-sm transition-all ${
+          className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 border shadow-sm transition-[box-shadow,border-color] duration-200 ${
             color === 'w'
               ? 'bg-gradient-to-br from-[#f6f1de] to-[#e2d8be] border-amber-200/70 text-slate-900'
               : 'bg-gradient-to-br from-[#272f42] to-[#141926] border-slate-500/50 text-stone-100'
@@ -114,13 +114,13 @@ export default function PlayerBar({
         </div>
 
         <div className="flex flex-col min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
             <span className="font-bold text-xs sm:text-[15px] text-stone-100 truncate tracking-tight">
               {label}
             </span>
 
             {subLabel && (
-              <span className="text-[10px] sm:text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-amber-400/12 text-amber-300 border border-amber-300/25 shadow-xs shrink-0">
+              <span className="text-[10px] sm:text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-amber-400/12 text-amber-300 border border-amber-300/25 shadow-xs truncate max-w-[110px] sm:max-w-none shrink-0">
                 {subLabel}
               </span>
             )}
@@ -154,25 +154,16 @@ export default function PlayerBar({
             )}
 
             {isAIThinking && (
-              <span className="text-xs font-semibold text-amber-300 animate-pulse shrink-0">
+              <span className="text-[10px] sm:text-xs font-semibold text-amber-300 animate-pulse shrink-0">
                 Thinking...
               </span>
             )}
           </div>
 
-          {/* Optional Bot Speech Bubble */}
-          {botDialogue && (
-            <div className="mt-0.5 inline-flex items-center max-w-full">
-              <span className="text-[11px] italic text-stone-300 bg-white/6 border border-white/10 rounded-md px-2 py-0.5 truncate animate-speech-in">
-                &ldquo;{botDialogue}&rdquo;
-              </span>
-            </div>
-          )}
-
           {/* Captured pieces (grouped Q > R > B > N > P) & material score */}
-          <div className="flex items-center gap-1.5 min-h-[18px] flex-wrap mt-0.5">
+          <div className="flex items-center gap-1.5 h-[18px] sm:h-[20px] flex-nowrap overflow-hidden mt-0.5">
             {groupedCaptures.length > 0 ? (
-              <div className="flex items-center gap-1 flex-wrap">
+              <div className="flex items-center gap-1 flex-nowrap overflow-hidden">
                 {groupedCaptures.map(({ type, pieces }) => (
                   <div
                     key={type}
@@ -224,7 +215,7 @@ export default function PlayerBar({
           )}
           <div
             aria-label={`${label} clock: ${formatClock(timeMs)}`}
-            className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg font-mono font-bold tabular-nums text-sm sm:text-lg tracking-tight shrink-0 border transition-all shadow-sm flex items-center gap-1 ${
+            className={`min-w-[60px] sm:min-w-[74px] justify-center px-2.5 sm:px-3.5 py-1.5 rounded-lg font-mono font-bold tabular-nums text-sm sm:text-lg tracking-tight shrink-0 border transition-colors shadow-sm flex items-center gap-1 ${
               isFlagged
                 ? 'bg-red-950 border-red-500/80 text-red-200'
                 : isActiveTurn
@@ -247,6 +238,14 @@ export default function PlayerBar({
             )}
             <span>{formatClock(timeMs)}</span>
           </div>
+        </div>
+      )}
+      {/* Optional Bot Speech Bubble (floating overlay so board never shifts vertically) */}
+      {botDialogue && (
+        <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-1 z-30 max-w-[92%]">
+          <span className="block text-[11px] italic text-stone-200 bg-[#121726]/95 border border-amber-300/30 rounded-md px-2.5 py-0.5 shadow-lg truncate animate-speech-in">
+            &ldquo;{botDialogue}&rdquo;
+          </span>
         </div>
       )}
     </div>

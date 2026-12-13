@@ -9,6 +9,7 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  overscroll-behavior-y: contain;
 }
 
 .chess-game-root .chess-font-display {
@@ -87,6 +88,7 @@
 .chess-game-root .chess-board-bezel {
   padding: 5px;
   border-radius: 0.9rem;
+  contain: layout style;
   background: linear-gradient(145deg, rgba(64, 52, 36, 0.95) 0%, rgba(24, 22, 26, 0.98) 52%, rgba(44, 36, 26, 0.95) 100%);
   border: 1px solid rgba(245, 197, 99, 0.34);
   box-shadow:
@@ -94,6 +96,19 @@
     0 0 36px -10px rgba(212, 163, 73, 0.18),
     inset 0 1px 0 rgba(255, 243, 199, 0.22),
     inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+}
+
+/* Disable heavy backdrop blur on responsive/mobile viewports to prevent scroll jitter */
+@media (max-width: 1023px) {
+  .chess-game-root .chess-navbar {
+    background: linear-gradient(180deg, rgba(17, 22, 35, 0.98) 0%, rgba(12, 16, 27, 0.98) 100%);
+    backdrop-filter: none;
+  }
+
+  .chess-game-root .chess-panel {
+    background: linear-gradient(180deg, rgba(22, 27, 38, 0.98) 0%, rgba(14, 18, 28, 0.99) 100%);
+    backdrop-filter: none;
+  }
 }
 
 @media (min-width: 640px) {

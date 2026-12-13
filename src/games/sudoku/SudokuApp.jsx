@@ -837,7 +837,7 @@ export default function SudokuApp({
         onNavigate={handleNavigate}
       >
         {view === 'play' && (
-          <div className="w-full max-w-[920px] flex flex-col lg:flex-row items-center lg:items-start justify-center gap-3.5 sm:gap-5 lg:gap-8 py-0.5 sm:py-2">
+          <div className="w-full max-w-[920px] flex flex-col lg:flex-row items-center lg:items-start justify-center gap-2.5 sm:gap-4 lg:gap-8 py-0.5 sm:py-2">
             <div className="relative w-full flex justify-center lg:w-auto">
               <SudokuBoard
                 puzzleData={puzzleData}

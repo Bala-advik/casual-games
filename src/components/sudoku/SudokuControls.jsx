@@ -179,12 +179,19 @@ export function SudokuControls({
     }
   }, [remainingCounts, board, puzzleData, size]);
 
-  const keypadColsClass = size === 4 ? 'grid-cols-2' : 'grid-cols-3';
+  const keypadColsClass =
+    size === 3
+      ? 'grid-cols-3 lg:grid-cols-3'
+      : size === 4
+        ? 'grid-cols-4 lg:grid-cols-2'
+        : size === 6
+          ? 'grid-cols-6 lg:grid-cols-3'
+          : 'grid-cols-9 lg:grid-cols-3';
 
   return (
     <aside
       aria-label="Sudoku Controls"
-      className="w-full max-w-[500px] lg:w-[248px] xl:w-[264px] flex flex-col gap-2.5 sm:gap-3.5 lg:gap-4 select-none"
+      className="w-full max-w-[500px] lg:w-[248px] xl:w-[264px] flex flex-col gap-2 sm:gap-3 lg:gap-4 select-none"
     >
       {/* Mode Info Card (compact horizontal bar on mobile, framed card on desktop) */}
       <div className="w-full rounded-md bg-[#0e1526]/92 border border-slate-400/55 shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-sm overflow-hidden">
@@ -407,8 +414,8 @@ export function SudokuControls({
         </button>
       </div>
 
-      {/* Dynamic Number Pad (1..size) matching Reference Image 3 raised royal-navy keys */}
-      <div className={`grid ${keypadColsClass} gap-1.5 sm:gap-2.5`}>
+      {/* Dynamic Number Pad (single row 1..size on responsive, stacked keypad on desktop) */}
+      <div className={`grid ${keypadColsClass} gap-1 sm:gap-1.5 lg:gap-2.5`}>
         {digits.map((digit) => {
           const remaining =
             effectiveRemainingCounts && typeof effectiveRemainingCounts[digit] === 'number'
@@ -422,19 +429,19 @@ export function SudokuControls({
               type="button"
               onClick={() => onDigitInput?.(digit)}
               aria-label={`Enter ${digit}${remaining !== null ? `, ${remaining} remaining` : ''}`}
-              className={`relative flex items-center justify-center h-[46px] sm:h-[58px] lg:h-[62px] rounded-xl border transition-all duration-120 cursor-pointer ${
+              className={`relative flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-0 min-w-0 px-0 h-[48px] sm:h-[54px] lg:h-[62px] rounded-lg lg:rounded-xl border transition-all duration-120 cursor-pointer ${
                 isDepleted
                   ? 'bg-[#10203e]/55 border-[#203a6b]/45 text-slate-400/60 opacity-45 hover:opacity-70'
                   : 'bg-[#162d59] hover:bg-[#1e3d78] active:bg-[#122549] border-[#2d5396]/85 text-white shadow-[0_3px_0_#09142c,0_6px_14px_rgba(0,0,0,0.32)] active:translate-y-[1px] active:shadow-[0_1px_0_#09142c]'
               }`}
             >
-              <span className="text-xl sm:text-2xl lg:text-[28px] font-bold leading-none tabular-nums">
+              <span className="text-base sm:text-xl lg:text-[28px] font-bold leading-none tabular-nums">
                 {digit}
               </span>
 
               {remaining !== null && (
                 <span
-                  className={`absolute top-1 right-1.5 sm:top-1.5 sm:right-2 text-[10px] sm:text-[11px] font-semibold leading-none tabular-nums ${
+                  className={`lg:absolute lg:top-1.5 lg:right-2 text-[9px] sm:text-[10px] lg:text-[11px] font-semibold leading-none tabular-nums ${
                     isDepleted ? 'text-slate-500' : 'text-sky-200/85'
                   }`}
                 >

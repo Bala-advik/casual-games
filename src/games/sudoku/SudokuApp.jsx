@@ -6,6 +6,15 @@ import DailyChallengesView from '../../components/sudoku/DailyChallengesView';
 import StatsView from '../../components/sudoku/StatsView';
 import SudokuMenuModal from '../../components/sudoku/SudokuMenuModal';
 import WinLossModal from '../../components/sudoku/WinLossModal';
+import SudokuOnlineModal, {
+  DuelResultModal,
+  OpponentProgressStrip,
+} from '../../components/sudoku/SudokuOnlineModal';
+import { useSudokuMultiplayer } from './hooks/useSudokuMultiplayer';
+import {
+  computeProgressMetrics,
+  extractRoomCodeFromSearch,
+} from '../../sudoku/multiplayer';
 import {
   applyIceBreakerMove,
   generatePuzzle,
@@ -284,6 +293,8 @@ export default function SudokuApp({
   const [lastShatteredCells, setLastShatteredCells] = useState([]);
   const [shakeCell, setShakeCell] = useState(null);
   const [completedWave, setCompletedWave] = useState(null);
+  const [inviteCodePrefill, setInviteCodePrefill] = useState(() => extractRoomCodeFromSearch());
+  const [onlineModalOpen, setOnlineModalOpen] = useState(() => Boolean(extractRoomCodeFromSearch()));
 
   const shakeTimerRef = useRef(null);
   const shatterTimerRef = useRef(null);
@@ -349,6 +360,53 @@ export default function SudokuApp({
     setLastShatteredCells([]);
     setCompletedWave(null);
   }, []);
+
+  const handleDuelMatchStart = useCallback(
+    (sharedPuzzle) => {
+      if (!sharedPuzzle) return;
+      clearTransientEffects();
+      const initialBoard = cloneGrid(sharedPuzzle.puzzle);
+      const initialIce = cloneGrid(sharedPuzzle.iceMap);
+      const initialSelection = findFirstEditableCell(sharedPuzzle.puzzle, initialIce);
+
+      setPuzzleData(sharedPuzzle);
+      setBoard(initialBoard);
+      setNotes({});
+      setIceMap(initialIce);
+      setHistory([]);
+      setElapsedSec(0);
+      setMistakes(0);
+      setHintsLeft(3);
+      setMovesLeft(sharedPuzzle.movesLimit ?? null);
+      setIceCleared(0);
+      setSelectedCell(initialSelection);
+      setNotesMode(false);
+      setGameStatus(null);
+      setIsPaused(false);
+      setMenuOpen(false);
+      setOnlineModalOpen(false);
+      setView('play');
+    },
+    [clearTransientEffects]
+  );
+
+  const mp = useSudokuMultiplayer({
+    onMatchStart: handleDuelMatchStart,
+  });
+
+  const handleCloseOnlineModal = useCallback(() => {
+    setOnlineModalOpen(false);
+    if (mp.status === 'idle' || mp.status === 'error') {
+      mp.cleanRoomQueryParam();
+      setInviteCodePrefill('');
+    }
+  }, [mp]);
+
+  const handleLeaveDuel = useCallback(() => {
+    mp.leaveRoom();
+    setInviteCodePrefill('');
+    setOnlineModalOpen(false);
+  }, [mp]);
 
   const startNewGame = useCallback(
     ({ mode = 'classic', difficulty = 'easy', size = 9, dateKey = null } = {}) => {
@@ -424,9 +482,9 @@ export default function SudokuApp({
     onStatsChange?.(initialSession.stats);
   }, [initialSession.stats, onStatsChange]);
 
-  // Auto-save in-progress game to localStorage
+  // Auto-save in-progress solo game to localStorage (skip during live 1v1 duels)
   useEffect(() => {
-    if (!puzzleData || !board || gameStatus) return;
+    if (!puzzleData || !board || gameStatus || mp.isDuelActive) return;
     saveActiveGame({
       puzzleData,
       board,
@@ -451,18 +509,27 @@ export default function SudokuApp({
     iceCleared,
     selectedCell,
     gameStatus,
+    mp.isDuelActive,
   ]);
 
   // Live 1-second gameplay timer
   useEffect(() => {
-    if (view !== 'play' || !puzzleData || isPaused || menuOpen || gameStatus) {
+    if (
+      view !== 'play' ||
+      !puzzleData ||
+      isPaused ||
+      menuOpen ||
+      onlineModalOpen ||
+      gameStatus ||
+      mp.status === 'finished'
+    ) {
       return undefined;
     }
     const id = setInterval(() => {
       setElapsedSec((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(id);
-  }, [view, puzzleData, isPaused, menuOpen, gameStatus]);
+  }, [view, puzzleData, isPaused, menuOpen, onlineModalOpen, gameStatus, mp.status]);
 
   const pushHistorySnapshot = useCallback(() => {
     if (!board) return;
@@ -503,7 +570,16 @@ export default function SudokuApp({
 
   const handleDigitInput = useCallback(
     (digit) => {
-      if (!puzzleData || !board || isPaused || gameStatus || !selectedCell) return;
+      if (
+        !puzzleData ||
+        !board ||
+        isPaused ||
+        gameStatus ||
+        mp.status === 'finished' ||
+        !selectedCell
+      ) {
+        return;
+      }
       if (digit < 1 || digit > puzzleData.size) return;
 
       const { row: r, col: c } = selectedCell;
@@ -554,6 +630,7 @@ export default function SudokuApp({
       delete nextNotes[cellKey];
 
       const isCorrect = digit === puzzleData.solution[r][c];
+      const nextMistakes = isCorrect ? mistakes : mistakes + 1;
       if (isCorrect) {
         removePeerNotes(
           nextNotes,
@@ -564,7 +641,7 @@ export default function SudokuApp({
           puzzleData.size
         );
       } else {
-        setMistakes((prev) => prev + 1);
+        setMistakes(nextMistakes);
         triggerShake(r, c);
       }
 
@@ -572,6 +649,19 @@ export default function SudokuApp({
       setNotes(nextNotes);
       if (isCorrect) {
         triggerUnitCompletion(board, nextBoard, puzzleData, r, c);
+      }
+
+      const duelPlaying = mp.status === 'playing';
+      const progressStats = duelPlaying
+        ? {
+            ...computeProgressMetrics(puzzleData.puzzle, nextBoard, puzzleData.solution),
+            mistakes: nextMistakes,
+            elapsedSec,
+          }
+        : null;
+
+      if (duelPlaying && progressStats) {
+        mp.sendProgress(progressStats);
       }
 
       if (puzzleData.mode === 'icebreaker') {
@@ -591,12 +681,24 @@ export default function SudokuApp({
           iceRes.remaining === 0 ||
           isBoardSolved(nextBoard, puzzleData.solution)
         ) {
-          finalizeWin(puzzleData, elapsedSec);
+          if (duelPlaying) {
+            mp.reportFinish('won', progressStats);
+          } else {
+            finalizeWin(puzzleData, elapsedSec);
+          }
         } else if (nextMovesLeft <= 0) {
-          finalizeLoss();
+          if (duelPlaying) {
+            mp.reportFinish('lost', progressStats);
+          } else {
+            finalizeLoss();
+          }
         }
       } else if (isBoardSolved(nextBoard, puzzleData.solution)) {
-        finalizeWin(puzzleData, elapsedSec);
+        if (duelPlaying) {
+          mp.reportFinish('won', progressStats);
+        } else {
+          finalizeWin(puzzleData, elapsedSec);
+        }
       }
     },
     [
@@ -608,9 +710,11 @@ export default function SudokuApp({
       iceMap,
       notesMode,
       notes,
+      mistakes,
       movesLeft,
       iceCleared,
       elapsedSec,
+      mp,
       pushHistorySnapshot,
       triggerShake,
       triggerShatter,
@@ -621,7 +725,16 @@ export default function SudokuApp({
   );
 
   const handleErase = useCallback(() => {
-    if (!puzzleData || !board || isPaused || gameStatus || !selectedCell) return;
+    if (
+      !puzzleData ||
+      !board ||
+      isPaused ||
+      gameStatus ||
+      mp.status === 'finished' ||
+      !selectedCell
+    ) {
+      return;
+    }
     const { row: r, col: c } = selectedCell;
     if ((puzzleData.puzzle[r]?.[c] ?? 0) !== 0) return;
     if ((iceMap?.[r]?.[c] ?? 0) === 2) {
@@ -639,6 +752,10 @@ export default function SudokuApp({
       const nextBoard = cloneGrid(board);
       nextBoard[r][c] = 0;
       setBoard(nextBoard);
+      if (mp.status === 'playing') {
+        const metrics = computeProgressMetrics(puzzleData.puzzle, nextBoard, puzzleData.solution);
+        mp.sendProgress({ ...metrics, mistakes, elapsedSec });
+      }
     }
     if (hasNotes) {
       const nextNotes = cloneNotes(notes);
@@ -653,12 +770,17 @@ export default function SudokuApp({
     selectedCell,
     iceMap,
     notes,
+    mistakes,
+    elapsedSec,
+    mp,
     pushHistorySnapshot,
     triggerShake,
   ]);
 
   const handleUndo = useCallback(() => {
-    if (!puzzleData || isPaused || gameStatus || history.length === 0) return;
+    if (!puzzleData || isPaused || gameStatus || mp.status === 'finished' || history.length === 0) {
+      return;
+    }
     if (completionTimerRef.current) {
       clearTimeout(completionTimerRef.current);
       completionTimerRef.current = null;
@@ -671,10 +793,20 @@ export default function SudokuApp({
     setIceMap(previous.iceMap);
     setIceCleared(previous.iceCleared);
     setMovesLeft(previous.movesLeft);
-  }, [puzzleData, isPaused, gameStatus, history]);
+    if (mp.status === 'playing' && previous.board) {
+      const metrics = computeProgressMetrics(
+        puzzleData.puzzle,
+        previous.board,
+        puzzleData.solution
+      );
+      mp.sendProgress({ ...metrics, mistakes, elapsedSec });
+    }
+  }, [puzzleData, isPaused, gameStatus, history, mp, mistakes, elapsedSec]);
 
   const handleHint = useCallback(() => {
-    if (!puzzleData || !board || isPaused || gameStatus || hintsLeft <= 0) return;
+    if (!puzzleData || !board || isPaused || gameStatus || mp.status === 'finished' || hintsLeft <= 0) {
+      return;
+    }
 
     const hint = getHintCell(board, puzzleData.solution, iceMap);
     if (!hint) return;
@@ -702,6 +834,19 @@ export default function SudokuApp({
     setHintsLeft((prev) => Math.max(0, prev - 1));
     triggerUnitCompletion(board, nextBoard, puzzleData, r, c);
 
+    const duelPlaying = mp.status === 'playing';
+    const progressStats = duelPlaying
+      ? {
+          ...computeProgressMetrics(puzzleData.puzzle, nextBoard, puzzleData.solution),
+          mistakes,
+          elapsedSec,
+        }
+      : null;
+
+    if (duelPlaying && progressStats) {
+      mp.sendProgress(progressStats);
+    }
+
     if (puzzleData.mode === 'icebreaker') {
       const iceRes = applyIceBreakerMove(iceMap, r, c, true);
       setIceMap(iceRes.iceMap);
@@ -713,10 +858,18 @@ export default function SudokuApp({
         iceRes.remaining === 0 ||
         isBoardSolved(nextBoard, puzzleData.solution)
       ) {
-        finalizeWin(puzzleData, elapsedSec);
+        if (duelPlaying) {
+          mp.reportFinish('won', progressStats);
+        } else {
+          finalizeWin(puzzleData, elapsedSec);
+        }
       }
     } else if (isBoardSolved(nextBoard, puzzleData.solution)) {
-      finalizeWin(puzzleData, elapsedSec);
+      if (duelPlaying) {
+        mp.reportFinish('won', progressStats);
+      } else {
+        finalizeWin(puzzleData, elapsedSec);
+      }
     }
   }, [
     puzzleData,
@@ -726,7 +879,9 @@ export default function SudokuApp({
     hintsLeft,
     iceMap,
     notes,
+    mistakes,
     elapsedSec,
+    mp,
     pushHistorySnapshot,
     triggerShatter,
     triggerUnitCompletion,
@@ -754,7 +909,14 @@ export default function SudokuApp({
 
   // Full keyboard support during Sudoku gameplay
   useEffect(() => {
-    if (view !== 'play' || !puzzleData || menuOpen || gameStatus) {
+    if (
+      view !== 'play' ||
+      !puzzleData ||
+      menuOpen ||
+      onlineModalOpen ||
+      gameStatus ||
+      mp.status === 'finished'
+    ) {
       return undefined;
     }
 
@@ -764,7 +926,9 @@ export default function SudokuApp({
 
       if (event.key === 'Escape') {
         event.preventDefault();
-        setIsPaused((prev) => !prev);
+        if (!mp.isDuelActive) {
+          setIsPaused((prev) => !prev);
+        }
         return;
       }
 
@@ -837,7 +1001,10 @@ export default function SudokuApp({
     view,
     puzzleData,
     menuOpen,
+    onlineModalOpen,
     gameStatus,
+    mp.status,
+    mp.isDuelActive,
     isPaused,
     handleDigitInput,
     handleErase,
@@ -936,72 +1103,87 @@ export default function SudokuApp({
         onMenu={() => setMenuOpen((open) => !open)}
         onBack={handleBack}
         onNew={() => setMenuOpen(true)}
+        onDuel={() => setOnlineModalOpen(true)}
+        isDuelActive={mp.isDuelActive}
         showNew={view === 'play'}
         activeView={view}
         onNavigate={handleNavigate}
       >
         {view === 'play' && (
-          <div className="w-full max-w-[920px] flex flex-col lg:flex-row items-center lg:items-start justify-center gap-1.5 sm:gap-3 lg:gap-8 py-0 lg:py-2">
-            <div className="relative w-full flex justify-center lg:w-auto">
-              <SudokuBoard
-                puzzleData={puzzleData}
-                board={board}
-                notes={notes}
-                iceMap={iceMap}
-                selectedCell={selectedCell}
-                onSelectCell={handleSelectCell}
-                conflicts={conflicts}
-                iceCleared={iceCleared}
-                movesLeft={movesLeft}
-                lastShatteredCells={lastShatteredCells}
-                shakeCell={shakeCell}
-                completedWave={completedWave}
-              />
-
-              {isPaused && puzzleData && !gameStatus && !menuOpen && (
-                <div className="absolute inset-0 z-30 flex flex-col items-center justify-center rounded-xl bg-[#070d1b]/90 backdrop-blur-md border border-slate-500/40 p-6 text-center">
-                  <div className="w-12 h-12 rounded-full bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sky-300 mb-3">
-                    <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
-                      <rect x="6" y="4" width="4" height="16" rx="1" />
-                      <rect x="14" y="4" width="4" height="16" rx="1" />
-                    </svg>
-                  </div>
-                  <h3 className="text-xl font-bold text-white tracking-tight">
-                    Game Paused
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-300 mt-1 mb-5">
-                    Press Escape or click Resume to continue playing.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setIsPaused(false)}
-                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg cursor-pointer transition-all"
-                  >
-                    Resume Game
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {puzzleData && (
-              <SudokuControls
-                puzzleData={puzzleData}
-                elapsedSec={elapsedSec}
-                mistakes={mistakes}
-                notesMode={notesMode}
-                onToggleNotes={() => setNotesMode((prev) => !prev)}
-                onErase={handleErase}
-                onUndo={handleUndo}
-                canUndo={history.length > 0 && !isPaused && !gameStatus}
-                onHint={handleHint}
-                hintsLeft={hintsLeft}
-                onDigitInput={handleDigitInput}
-                remainingCounts={remainingCounts}
-                board={board}
-                isPaused={isPaused}
-                onTogglePause={() => setIsPaused((prev) => !prev)}
+          <div className="w-full max-w-[920px] flex flex-col items-center justify-center gap-1.5 sm:gap-2.5">
+            {mp.status === 'playing' && (
+              <OpponentProgressStrip
+                opponentName={mp.opponentName}
+                opponentConnected={mp.opponentConnected}
+                opponentProgress={mp.opponentProgress}
+                pingMs={mp.pingMs}
+                onLeave={handleLeaveDuel}
               />
             )}
+
+            <div className="w-full flex flex-col lg:flex-row items-center lg:items-start justify-center gap-1.5 sm:gap-3 lg:gap-8 py-0 lg:py-2">
+              <div className="relative w-full flex justify-center lg:w-auto">
+                <SudokuBoard
+                  puzzleData={puzzleData}
+                  board={board}
+                  notes={notes}
+                  iceMap={iceMap}
+                  selectedCell={selectedCell}
+                  onSelectCell={handleSelectCell}
+                  conflicts={conflicts}
+                  iceCleared={iceCleared}
+                  movesLeft={movesLeft}
+                  lastShatteredCells={lastShatteredCells}
+                  shakeCell={shakeCell}
+                  completedWave={completedWave}
+                  isDuelActive={mp.status === 'playing'}
+                />
+
+                {isPaused && puzzleData && !gameStatus && !menuOpen && !mp.isDuelActive && (
+                  <div className="absolute inset-0 z-30 flex flex-col items-center justify-center rounded-xl bg-[#070d1b]/90 backdrop-blur-md border border-slate-500/40 p-6 text-center">
+                    <div className="w-12 h-12 rounded-full bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sky-300 mb-3">
+                      <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                        <rect x="6" y="4" width="4" height="16" rx="1" />
+                        <rect x="14" y="4" width="4" height="16" rx="1" />
+                      </svg>
+                    </div>
+                    <h3 className="text-xl font-bold text-white tracking-tight">
+                      Game Paused
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-300 mt-1 mb-5">
+                      Press Escape or click Resume to continue playing.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setIsPaused(false)}
+                      className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg cursor-pointer transition-all"
+                    >
+                      Resume Game
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {puzzleData && (
+                <SudokuControls
+                  puzzleData={puzzleData}
+                  elapsedSec={elapsedSec}
+                  mistakes={mistakes}
+                  notesMode={notesMode}
+                  onToggleNotes={() => setNotesMode((prev) => !prev)}
+                  onErase={handleErase}
+                  onUndo={handleUndo}
+                  canUndo={history.length > 0 && !isPaused && !gameStatus && mp.status !== 'finished'}
+                  onHint={handleHint}
+                  hintsLeft={hintsLeft}
+                  onDigitInput={handleDigitInput}
+                  remainingCounts={remainingCounts}
+                  board={board}
+                  isPaused={isPaused}
+                  onTogglePause={mp.isDuelActive ? undefined : () => setIsPaused((prev) => !prev)}
+                />
+              )}
+            </div>
           </div>
         )}
 
@@ -1032,17 +1214,42 @@ export default function SudokuApp({
       <SudokuMenuModal
         isOpen={menuOpen}
         onClose={handleCloseMenu}
-        onStartGame={({ mode, difficulty, size }) =>
-          startNewGame({ mode, difficulty, size })
-        }
+        onStartGame={({ mode, difficulty, size }) => {
+          if (mp.isDuelActive) {
+            mp.leaveRoom();
+          }
+          startNewGame({ mode, difficulty, size });
+        }}
         onNavigate={handleNavigate}
+        onOpenDuel={() => setOnlineModalOpen(true)}
         currentMode={puzzleData?.mode || 'classic'}
         currentDifficulty={puzzleData?.difficulty || 'easy'}
         currentSize={puzzleData?.size || 9}
       />
 
+      <SudokuOnlineModal
+        isOpen={onlineModalOpen}
+        onClose={handleCloseOnlineModal}
+        mp={mp}
+        prefillCode={inviteCodePrefill}
+      />
+
+      {mp.status === 'finished' && (
+        <DuelResultModal
+          duelResult={mp.duelResult}
+          playerName={mp.playerName}
+          opponentName={mp.opponentName}
+          opponentConnected={mp.opponentConnected}
+          settings={mp.settings}
+          myRematchReady={mp.myRematchReady}
+          opponentRematchReady={mp.opponentRematchReady}
+          onRematch={mp.requestRematch}
+          onLeave={handleLeaveDuel}
+        />
+      )}
+
       <WinLossModal
-        status={gameStatus}
+        status={mp.isDuelActive ? null : gameStatus}
         puzzleData={puzzleData}
         elapsedSec={elapsedSec}
         mistakes={mistakes}

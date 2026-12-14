@@ -161,6 +161,11 @@ export default function SidePanel({
   pieceStyleId = 'classic',
   onChangePieceStyleId,
   onOpenImportExport,
+  onlineSession = null,
+  onOpenOnlineModal,
+  onLeaveOnlineRoom,
+  onCopyInviteLink,
+  onRequestRematch,
 }) {
   const [reviewFilter, setReviewFilter] = useState('all') // 'all' | 'mistakes'
   const [mistakePlayerFilter, setMistakePlayerFilter] = useState('all') // 'all' | 'white' | 'black'
@@ -183,15 +188,26 @@ export default function SidePanel({
     return () => clearTimeout(timer)
   }, [confirmAction])
 
+  const isOnlineMode = gameMode === 'online'
+  const isOnlineConnected = isOnlineMode && onlineSession?.status === 'connected'
+
   const whiteDisplayName =
-    gameMode === 'ai'
+    isOnlineMode
+      ? playerColor === 'w'
+        ? onlineSession?.playerName || 'You'
+        : onlineSession?.opponentName || 'Opponent'
+      : gameMode === 'ai'
       ? playerColor === 'w'
         ? 'You'
         : currentBot.name
       : 'White'
 
   const blackDisplayName =
-    gameMode === 'ai'
+    isOnlineMode
+      ? playerColor === 'b'
+        ? onlineSession?.playerName || 'You'
+        : onlineSession?.opponentName || 'Opponent'
+      : gameMode === 'ai'
       ? playerColor === 'b'
         ? 'You'
         : currentBot.name
@@ -318,6 +334,22 @@ export default function SidePanel({
   }
 
   const handleNewGameClick = () => {
+    if (isOnlineMode) {
+      if (isLiveGameOver && isOnlineConnected) {
+        if (!onlineSession?.rematchPending) {
+          onRequestRematch?.()
+        }
+        return
+      }
+      if (confirmAction !== 'newgame') {
+        setConfirmAction('newgame')
+        return
+      }
+      setConfirmAction(null)
+      onLeaveOnlineRoom?.()
+      return
+    }
+
     const needsConfirm = !isLiveGameOver && history.length >= 5
     if (needsConfirm && confirmAction !== 'newgame') {
       setConfirmAction('newgame')
@@ -328,12 +360,16 @@ export default function SidePanel({
   }
 
   const canHint =
+    !isOnlineMode &&
     !isLiveGameOver &&
     !isViewingHistory &&
     !isLoadingHint &&
     (gameMode === '2p' || resolvedLiveState.turn === playerColor)
 
-  const canOfferDraw = !isLiveGameOver && history.length >= 3
+  const canOfferDraw =
+    !isLiveGameOver &&
+    history.length >= 3 &&
+    !(isOnlineMode && (onlineSession?.drawOfferPending || !isOnlineConnected))
 
   const knightPreviewWhite = getPieceSvg({ color: 'w', type: 'n' })
   const knightPreviewBlack = getPieceSvg({ color: 'b', type: 'n' })
@@ -418,11 +454,11 @@ export default function SidePanel({
         <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
           {/* Quick Setup Strip */}
           <div className="p-2.5 border-b border-white/[0.08] space-y-2 bg-[#121724]/80 shrink-0">
-            <div className="grid grid-cols-2 gap-1.5 chess-well p-1 rounded-xl">
+            <div className="grid grid-cols-3 gap-1 chess-well p-1 rounded-xl">
               <button
                 type="button"
                 onClick={() => onChangeGameMode('ai')}
-                className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`py-1.5 px-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
                   gameMode === 'ai'
                     ? 'bg-gradient-to-b from-emerald-600/90 to-emerald-700/90 text-white border border-emerald-400/30 shadow'
                     : 'text-slate-400 hover:text-stone-100 border border-transparent'
@@ -433,7 +469,7 @@ export default function SidePanel({
               <button
                 type="button"
                 onClick={() => onChangeGameMode('2p')}
-                className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`py-1.5 px-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
                   gameMode === '2p'
                     ? 'bg-gradient-to-b from-emerald-600/90 to-emerald-700/90 text-white border border-emerald-400/30 shadow'
                     : 'text-slate-400 hover:text-stone-100 border border-transparent'
@@ -441,7 +477,65 @@ export default function SidePanel({
               >
                 👥 2-Player
               </button>
+              <button
+                type="button"
+                onClick={() => onOpenOnlineModal?.()}
+                className={`py-1.5 px-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  gameMode === 'online'
+                    ? 'bg-gradient-to-b from-amber-500/85 to-amber-600/90 text-[#0c111d] font-bold border border-amber-300/50 shadow'
+                    : 'text-slate-400 hover:text-stone-100 border border-transparent'
+                }`}
+              >
+                🌐 1v1 Online
+              </button>
             </div>
+
+            {isOnlineMode && (
+              <div className="px-2.5 py-2 rounded-xl bg-[#192030]/90 border border-emerald-400/30 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-stone-100">
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 ${
+                        isOnlineConnected ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'
+                      }`}
+                    />
+                    <span className="truncate">
+                      vs {onlineSession?.opponentName || 'Opponent'}
+                    </span>
+                    {onlineSession?.roomCode && (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-200 border border-amber-300/30 font-mono text-[10px] font-black shrink-0">
+                        {onlineSession.roomCode}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                    {activeTimeControl.name}
+                    {typeof onlineSession?.pingMs === 'number'
+                      ? ` · ${onlineSession.pingMs}ms`
+                      : ''}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  {onlineSession?.inviteUrl && (
+                    <button
+                      type="button"
+                      onClick={onCopyInviteLink}
+                      title="Copy Invite Link"
+                      className="px-2 py-1 rounded-md bg-white/[0.07] hover:bg-amber-400/20 text-amber-200 border border-white/10 text-[10px] font-bold cursor-pointer transition-colors"
+                    >
+                      🔗 Link
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onLeaveOnlineRoom}
+                    className="px-2 py-1 rounded-md bg-rose-950/60 hover:bg-rose-800/70 text-rose-200 border border-rose-400/30 text-[10px] font-bold cursor-pointer transition-colors"
+                  >
+                    Leave
+                  </button>
+                </div>
+              </div>
+            )}
 
             {gameMode === 'ai' && (
               <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#192030]/85 border border-white/[0.08]">
@@ -496,7 +590,8 @@ export default function SidePanel({
               </div>
             )}
 
-            {/* Fischer Time Control Strip + Player Rating */}
+            {/* Fischer Time Control Strip + Player Rating (hidden during synced Online 1v1) */}
+            {!isOnlineMode && (
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2 text-[11px]">
                 <div className="flex items-center gap-1.5">
@@ -559,6 +654,7 @@ export default function SidePanel({
                 ))}
               </div>
             </div>
+            )}
           </div>
 
           {/* Live Opening ECO Badge */}
@@ -1563,13 +1659,24 @@ export default function SidePanel({
           <button
             type="button"
             onClick={handleNewGameClick}
-            className={`flex-1 py-2.5 px-4 rounded-xl font-bold text-sm transition-all cursor-pointer tracking-wide ${
+            disabled={isOnlineMode && isLiveGameOver && onlineSession?.rematchPending}
+            className={`flex-1 py-2.5 px-4 rounded-xl font-bold text-sm transition-all cursor-pointer disabled:opacity-60 disabled:cursor-default tracking-wide ${
               confirmAction === 'newgame'
                 ? 'bg-amber-600 hover:bg-amber-500 text-white border border-amber-300/40 shadow-md'
                 : 'chess-cta-primary text-white'
             }`}
           >
-            {confirmAction === 'newgame' ? 'Click Again to Start New Game' : 'New Game'}
+            {isOnlineMode
+              ? isLiveGameOver
+                ? onlineSession?.rematchPending
+                  ? 'Waiting for Rematch...'
+                  : '⚔️ Request Rematch'
+                : confirmAction === 'newgame'
+                ? 'Click Again to Leave Room'
+                : 'Leave Online Match'
+              : confirmAction === 'newgame'
+              ? 'Click Again to Start New Game'
+              : 'New Game'}
           </button>
         </div>
       </div>

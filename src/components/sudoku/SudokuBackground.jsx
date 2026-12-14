@@ -143,6 +143,8 @@ export function SudokuShell({
   onMenu,
   onBack,
   onNew,
+  onDuel,
+  isDuelActive = false,
   showNew = false,
   activeView,
   onNavigate,
@@ -268,8 +270,29 @@ export function SudokuShell({
           )}
         </div>
 
-        {/* Right Controls: Quick View Switcher + Fullscreen */}
+        {/* Right Controls: 1v1 Duel + Quick View Switcher + Fullscreen */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+          {onDuel && (
+            <button
+              type="button"
+              onClick={onDuel}
+              aria-label="1v1 Live Sudoku Duel"
+              className={`flex items-center gap-1 px-2 sm:px-3 h-[34px] sm:h-[40px] rounded-md border text-[11px] sm:text-xs font-bold transition-all duration-150 cursor-pointer shrink-0 backdrop-blur-sm shadow-md ${
+                isDuelActive
+                  ? 'bg-emerald-500/25 border-emerald-400/70 text-emerald-100 shadow-[0_0_12px_rgba(16,185,129,0.28)]'
+                  : 'bg-cyan-500/18 hover:bg-cyan-500/28 border-cyan-400/55 text-cyan-100'
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  isDuelActive ? 'bg-emerald-400 animate-pulse' : 'bg-cyan-300'
+                }`}
+              />
+              <span>1v1</span>
+              <span className="hidden sm:inline">Duel</span>
+            </button>
+          )}
+
           {onNavigate && (
             <nav
               aria-label="Sudoku Views"

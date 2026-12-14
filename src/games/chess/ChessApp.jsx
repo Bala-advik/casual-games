@@ -6,6 +6,7 @@ import PlayerBar from './components/PlayerBar'
 import SidePanel from './components/SidePanel'
 import EvalBar from './components/EvalBar'
 import ImportExportModal from './components/ImportExportModal'
+import OnlineModal from './components/OnlineModal'
 import StatsModal from './components/StatsModal'
 import ShortcutsModal from './components/ShortcutsModal'
 import PuzzlePanel from './components/PuzzlePanel'
@@ -78,6 +79,7 @@ import {
   loadPuzzleProgress,
   savePuzzleProgress,
 } from './chess/persistence'
+import { useChessMultiplayer } from './hooks/useChessMultiplayer'
 
 function clampIndex(idx, len) {
   return Math.max(0, Math.min(Math.max(0, len - 1), idx))
@@ -167,6 +169,7 @@ export default function ChessApp({ onBackToHub }) {
 
   // Modals & Toasts
   const [importExportModal, setImportExportModal] = useState({ open: false, tab: 'export' })
+  const [showOnlineModal, setShowOnlineModal] = useState(false)
   const [showStatsModal, setShowStatsModal] = useState(false)
   const [showShortcutsModal, setShowShortcutsModal] = useState(false)
   const [toasts, setToasts] = useState([])
@@ -214,6 +217,11 @@ export default function ChessApp({ onBackToHub }) {
   const toastTimersRef = useRef([])
   const premoveTimerRef = useRef(null)
   const commitMoveRef = useRef(null)
+  const startNewGameRef = useRef(null)
+  const acceptDrawGameRef = useRef(null)
+  const handleClockTimeoutRef = useRef(null)
+  const finalizeGameOnceRef = useRef(null)
+  const mpRef = useRef(null)
 
   useEffect(() => {
     historyRef.current = history
@@ -279,6 +287,93 @@ export default function ChessApp({ onBackToHub }) {
       setBotDialogue(null)
     }, durationMs)
   }, [])
+
+  // =========================================================================
+  // 1v1 PeerJS Online Multiplayer Hook
+  // =========================================================================
+  const mp = useChessMultiplayer({
+    onMatchStart: ({ myColor: assignedColor, opponentName: oppName, timeControlId: tcId, isRematch }) => {
+      setAppMode('play')
+      setSidePanelTab('moves')
+      setGameMode('online')
+      setPlayerColor(assignedColor)
+      setTimeControlId(tcId)
+      setShowOnlineModal(false)
+      startNewGameRef.current?.({
+        nextMode: 'online',
+        nextPlayerColor: assignedColor,
+        nextTimeControlId: tcId,
+        silent: false,
+      })
+      showToast(
+        isRematch
+          ? `Rematch vs ${oppName}! You play ${assignedColor === 'w' ? 'White' : 'Black'}.`
+          : `Connected vs ${oppName}! You play ${assignedColor === 'w' ? 'White' : 'Black'}.`,
+        'success',
+        '🌐',
+        3800
+      )
+    },
+    onRemoteMove: ({ from, to, promotion, clocks: remoteClocks }) => {
+      const currentHistory = historyRef.current
+      const current = currentHistory[currentHistory.length - 1]
+      if (!current || current.status !== 'playing' || !from || !to) return
+      const legal = getLegalMovesForSquare(current, from.r, from.c)
+      const matched = legal.find((m) => m.to.r === to.r && m.to.c === to.c)
+      if (!matched) return
+      if (remoteClocks && typeof remoteClocks.w === 'number' && typeof remoteClocks.b === 'number') {
+        clocksRef.current = remoteClocks
+        setClocks(remoteClocks)
+      }
+      commitMoveRef.current?.(matched, promotion || 'q', { fromRemote: true })
+    },
+    onRemoteResign: ({ resigningColor }) => {
+      const currentHistory = historyRef.current
+      const last = currentHistory[currentHistory.length - 1]
+      if (!last || last.status !== 'playing') return
+      const resignedState = createResignedState(last, resigningColor)
+      const nextHistory = [...currentHistory.slice(0, -1), resignedState]
+      historyRef.current = nextHistory
+      setHistory(nextHistory)
+      setViewIndex(nextHistory.length - 1)
+      playChessSound('victory', muted)
+      showToast('Opponent resigned — You win!', 'success', '🏆', 4000)
+      finalizeGameOnceRef.current?.(nextHistory, resignedState)
+    },
+    onRemoteDrawAccepted: () => {
+      acceptDrawGameRef.current?.('Draw agreed with opponent.')
+    },
+    onRemoteDrawDeclined: () => {
+      showToast('Opponent declined your draw offer.', 'warning', '🤝')
+    },
+    onRemoteTimeout: ({ timedOutColor }) => {
+      handleClockTimeoutRef.current?.(timedOutColor, { fromRemote: true })
+    },
+    onOpponentDisconnected: ({ reason }) => {
+      showToast(reason || 'Opponent disconnected.', 'warning', '📡', 4500)
+      setGameMode('ai')
+    },
+  })
+
+  useEffect(() => {
+    mpRef.current = mp
+  }, [mp])
+
+  // Auto-open Online Modal if user arrived via a ?room=XXXXXX#chess invite link
+  const autoOpenedInviteRef = useRef(false)
+  useEffect(() => {
+    if (mp.initialInviteCode && !autoOpenedInviteRef.current) {
+      autoOpenedInviteRef.current = true
+      const t = setTimeout(() => {
+        setAppMode('play')
+        setShowOnlineModal(true)
+      }, 0)
+      return () => clearTimeout(t)
+    }
+  }, [mp.initialInviteCode])
+
+  const isOnlineMode = gameMode === 'online'
+  const isOnlineConnected = isOnlineMode && mp.status === 'connected'
 
   // Derived Play state
   const activeTimeControl = useMemo(() => getTimeControlById(timeControlId), [timeControlId])
@@ -416,8 +511,11 @@ export default function ChessApp({ onBackToHub }) {
     if (gameMode === 'ai' && liveState.turn !== playerColor) {
       return []
     }
+    if (gameMode === 'online' && (!isOnlineConnected || liveState.turn !== playerColor)) {
+      return []
+    }
     return getLegalMovesForSquare(liveState, selectedSquare.r, selectedSquare.c)
-  }, [appMode, selectedSquare, isViewingHistory, liveState, gameMode, playerColor])
+  }, [appMode, selectedSquare, isViewingHistory, liveState, gameMode, playerColor, isOnlineConnected])
 
   // Play sound for a newly executed move/state
   const triggerSoundForState = useCallback(
@@ -536,9 +634,13 @@ export default function ChessApp({ onBackToHub }) {
     [gameMode, playerColor, playerRating, activeBot, activeTimeControl.label, flashBotDialogue]
   )
 
+  useEffect(() => {
+    finalizeGameOnceRef.current = finalizeGameOnce
+  }, [finalizeGameOnce])
+
   // Commit a verified move cleanly (ALL side effects outside setState updaters!)
   const commitMove = useCallback(
-    (move, promotionChoice = 'q', { fromPremove = false } = {}) => {
+    (move, promotionChoice = 'q', { fromPremove = false, fromRemote = false } = {}) => {
       const currentHistory = historyRef.current
       const current = currentHistory[currentHistory.length - 1]
       if (!current || current.status !== 'playing') return
@@ -566,6 +668,16 @@ export default function ChessApp({ onBackToHub }) {
         )
         clocksRef.current = incremented
         setClocks(incremented)
+      }
+
+      // Broadcast local move to remote peer in 1v1 Online mode
+      if (gameMode === 'online' && !fromRemote) {
+        mpRef.current?.sendMove({
+          from: move.from,
+          to: move.to,
+          promotion: promotionChoice,
+          clocks: clocksRef.current,
+        })
       }
 
       historyRef.current = nextHistory
@@ -663,7 +775,8 @@ export default function ChessApp({ onBackToHub }) {
       const nextHistory = [startState]
       const tc = getTimeControlById(nextTimeControlId)
       const nextClocks = getInitialClocks(tc)
-      const nextFlipped = nextMode === 'ai' ? nextPlayerColor === 'b' : false
+      const nextFlipped =
+        nextMode === 'ai' || nextMode === 'online' ? nextPlayerColor === 'b' : false
 
       historyRef.current = nextHistory
       clocksRef.current = nextClocks
@@ -701,7 +814,7 @@ export default function ChessApp({ onBackToHub }) {
       saveGameState({
         history: nextHistory,
         viewIndex: 0,
-        gameMode: nextMode,
+        gameMode: nextMode === 'online' ? 'ai' : nextMode,
         selectedBotId: nextBotId,
         playerColor: nextPlayerColor,
         playerRating,
@@ -729,8 +842,13 @@ export default function ChessApp({ onBackToHub }) {
     ]
   )
 
+  useEffect(() => {
+    startNewGameRef.current = startNewGame
+  }, [startNewGame])
+
   // Auto-save game state to persistence layer
   useEffect(() => {
+    if (gameMode === 'online') return
     const timer = setTimeout(() => {
       saveGameState({
         history,
@@ -834,10 +952,14 @@ export default function ChessApp({ onBackToHub }) {
 
   // Clock timeout handler (runs cleanly outside any setState updater!)
   const handleClockTimeout = useCallback(
-    (timedOutColor) => {
+    (timedOutColor, { fromRemote = false } = {}) => {
       const currentHistory = historyRef.current
       const last = currentHistory[currentHistory.length - 1]
       if (!last || last.status !== 'playing') return
+
+      if (gameMode === 'online' && !fromRemote) {
+        mpRef.current?.sendTimeout(timedOutColor)
+      }
 
       const timedOutState = createTimeoutState(last, timedOutColor)
       const nextHistory = [...currentHistory.slice(0, -1), timedOutState]
@@ -849,8 +971,12 @@ export default function ChessApp({ onBackToHub }) {
       playChessSound('gameover', muted)
       finalizeGameOnce(nextHistory, timedOutState)
     },
-    [muted, finalizeGameOnce]
+    [gameMode, muted, finalizeGameOnce]
   )
+
+  useEffect(() => {
+    handleClockTimeoutRef.current = handleClockTimeout
+  }, [handleClockTimeout])
 
   // Chess clock countdown interval (pauses in Puzzles mode & when Untimed)
   useEffect(() => {
@@ -949,9 +1075,10 @@ export default function ChessApp({ onBackToHub }) {
     }
   }, [history.length, safeViewIndex])
 
-  // Tactical Coach Hint handler (Play mode)
+  // Tactical Coach Hint handler (Play mode — disabled in 1v1 Online)
   const handleRequestHint = useCallback(async () => {
     if (appMode !== 'play' || isViewingHistory || liveState.status !== 'playing') return
+    if (gameMode === 'online') return
     if (gameMode === 'ai' && liveState.turn !== playerColor) return
     if (isLoadingHint) return
 
@@ -998,6 +1125,7 @@ export default function ChessApp({ onBackToHub }) {
     (r, c, isDragStart = false) => {
       if (isViewingHistory || liveState.status !== 'playing') return
       if (gameMode === 'ai' && liveState.turn !== playerColor) return
+      if (gameMode === 'online' && (!isOnlineConnected || liveState.turn !== playerColor)) return
 
       if (!isDragStart && selectedSquare) {
         const move = legalMovesForSelected.find((m) => m.to.r === r && m.to.c === c)
@@ -1027,13 +1155,23 @@ export default function ChessApp({ onBackToHub }) {
         setSelectedSquare(null)
       }
     },
-    [isViewingHistory, liveState, gameMode, playerColor, selectedSquare, legalMovesForSelected, commitMove]
+    [
+      isViewingHistory,
+      liveState,
+      gameMode,
+      isOnlineConnected,
+      playerColor,
+      selectedSquare,
+      legalMovesForSelected,
+      commitMove,
+    ]
   )
 
   const handlePieceDrop = useCallback(
     (fromR, fromC, toR, toC) => {
       if (isViewingHistory || liveState.status !== 'playing') return
       if (gameMode === 'ai' && liveState.turn !== playerColor) return
+      if (gameMode === 'online' && (!isOnlineConnected || liveState.turn !== playerColor)) return
 
       const moves = getLegalMovesForSquare(liveState, fromR, fromC)
       const move = moves.find((m) => m.to.r === toR && m.to.c === toC)
@@ -1045,11 +1183,12 @@ export default function ChessApp({ onBackToHub }) {
         }
       }
     },
-    [isViewingHistory, liveState, gameMode, playerColor, commitMove]
+    [isViewingHistory, liveState, gameMode, isOnlineConnected, playerColor, commitMove]
   )
 
-  // Undo handler (disabled after game over; truncates stale analyses; clears hint/premove/replay)
+  // Undo handler (disabled in 1v1 Online & after game over; truncates stale analyses; clears hint/premove/replay)
   const canUndo =
+    gameMode !== 'online' &&
     liveState.status === 'playing' &&
     !isAIThinking &&
     history.length > 1 &&
@@ -1091,7 +1230,11 @@ export default function ChessApp({ onBackToHub }) {
     const last = currentHistory[currentHistory.length - 1]
     if (!last || last.status !== 'playing') return
 
-    const resigningColor = gameMode === 'ai' ? playerColor : last.turn
+    const resigningColor =
+      gameMode === 'ai' || gameMode === 'online' ? playerColor : last.turn
+    if (gameMode === 'online') {
+      mpRef.current?.sendResign()
+    }
     const resignedState = createResignedState(last, resigningColor)
     const nextHistory = [...currentHistory.slice(0, -1), resignedState]
 
@@ -1132,8 +1275,17 @@ export default function ChessApp({ onBackToHub }) {
     [muted, showToast, finalizeGameOnce]
   )
 
+  useEffect(() => {
+    acceptDrawGameRef.current = acceptDrawGame
+  }, [acceptDrawGame])
+
   const handleOfferDraw = useCallback(() => {
     if (liveState.status !== 'playing' || history.length < 3) return
+    if (gameMode === 'online') {
+      mpRef.current?.sendOfferDraw()
+      showToast('Draw offer sent to opponent.', 'info', '🤝')
+      return
+    }
     if (gameMode === '2p') {
       acceptDrawGame('Draw agreed by both players.')
       return
@@ -1169,16 +1321,39 @@ export default function ChessApp({ onBackToHub }) {
   }, [canClaimDrawNow, acceptDrawGame])
 
   // Mode / Bot / Color / Time Control handlers (no stale closures!)
+  const handleLeaveOnlineRoom = useCallback(() => {
+    mpRef.current?.leaveRoom()
+    setGameMode('ai')
+    showToast('Left 1v1 online room.', 'info', '🌐')
+  }, [showToast])
+
+  const handleCopyOnlineInviteLink = useCallback(async () => {
+    const url = mpRef.current?.inviteUrl
+    if (!url) return
+    try {
+      await navigator.clipboard.writeText(url)
+      showToast('Invite link copied!', 'success', '🔗')
+    } catch {
+      showToast('Could not copy invite link.', 'warning')
+    }
+  }, [showToast])
+
   const handleChangeGameMode = useCallback(
     (mode) => {
+      if (gameMode === 'online' && mode !== 'online') {
+        mpRef.current?.leaveRoom()
+      }
       setGameMode(mode)
       startNewGame({ nextMode: mode })
     },
-    [startNewGame]
+    [gameMode, startNewGame]
   )
 
   const handleSelectBot = useCallback(
     (botId) => {
+      if (gameMode === 'online') {
+        mpRef.current?.leaveRoom()
+      }
       setSelectedBotId(botId)
       if (gameMode !== 'ai') {
         setGameMode('ai')
@@ -1723,7 +1898,15 @@ export default function ChessApp({ onBackToHub }) {
         return
       }
 
-      if (showShortcutsModal || showStatsModal || importExportModal.open || showGameOverModal) return
+      if (
+        showShortcutsModal ||
+        showStatsModal ||
+        showOnlineModal ||
+        importExportModal.open ||
+        showGameOverModal
+      ) {
+        return
+      }
       if (e.ctrlKey || e.metaKey || e.altKey) return
 
       const lower = e.key.toLowerCase()
@@ -1788,6 +1971,7 @@ export default function ChessApp({ onBackToHub }) {
             e.preventDefault()
             handleRequestHint()
           } else if (lower === 'n') {
+            if (gameMode === 'online') return
             e.preventDefault()
             const live = historyRef.current[historyRef.current.length - 1]
             if (live.status !== 'playing' || historyRef.current.length < 5) {
@@ -1806,8 +1990,10 @@ export default function ChessApp({ onBackToHub }) {
     appMode,
     showShortcutsModal,
     showStatsModal,
+    showOnlineModal,
     importExportModal.open,
     showGameOverModal,
+    gameMode,
     handleTogglePlayReplay,
     handleUndo,
     handleRequestHint,
@@ -1826,6 +2012,12 @@ export default function ChessApp({ onBackToHub }) {
   const bottomColor = flipped ? 'b' : 'w'
 
   const getPlayerLabel = (color) => {
+    if (gameMode === 'online') {
+      if (color === playerColor) {
+        return `${mp.playerName || 'You'} (${color === 'w' ? 'White' : 'Black'})`
+      }
+      return mp.opponentName || 'Opponent'
+    }
     if (gameMode === 'ai') {
       if (color === playerColor) {
         return `You (${color === 'w' ? 'White' : 'Black'})`
@@ -1836,6 +2028,14 @@ export default function ChessApp({ onBackToHub }) {
   }
 
   const getPlayerSubLabel = (color) => {
+    if (gameMode === 'online') {
+      if (color === playerColor) {
+        return `1v1 Online · Room ${mp.roomCode || '—'}`
+      }
+      return typeof mp.pingMs === 'number'
+        ? `Online Opponent · ${mp.pingMs}ms`
+        : 'Online Opponent'
+    }
     if (gameMode === 'ai') {
       if (color === playerColor) {
         return `${playerRating} Elo`
@@ -1899,6 +2099,8 @@ export default function ChessApp({ onBackToHub }) {
               <span className="hidden md:block text-[11px] text-slate-400 truncate mt-0.5">
                 {appMode === 'puzzles'
                   ? `Tactical Trainer · Rating ${puzzleProgress.rating || 1000}`
+                  : gameMode === 'online'
+                  ? `🌐 1v1 vs ${mp.opponentName}${mp.roomCode ? ` · Room ${mp.roomCode}` : ''}`
                   : gameMode === 'ai'
                   ? `vs ${activeBot.avatar} ${activeBot.name} (${activeBot.rating} Elo)`
                   : '2-Player Local Pass & Play'}
@@ -1936,6 +2138,26 @@ export default function ChessApp({ onBackToHub }) {
 
           {/* Right Utility Actions */}
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setAppMode('play')
+                setShowOnlineModal(true)
+              }}
+              title="1v1 Online Multiplayer (Create or Join Room)"
+              aria-label="1v1 Online Multiplayer"
+              className={`px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border ${
+                isOnlineConnected
+                  ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45 shadow-xs'
+                  : 'bg-amber-400/12 hover:bg-amber-400/22 text-amber-200 border-amber-300/35'
+              }`}
+            >
+              <span>{isOnlineConnected ? '🟢' : '🌐'}</span>
+              <span className="hidden sm:inline">
+                {isOnlineConnected ? `Room ${mp.roomCode}` : '1v1 Online'}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => setImportExportModal({ open: true, tab: 'export' })}
@@ -2016,8 +2238,58 @@ export default function ChessApp({ onBackToHub }) {
       <main className="flex-1 w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 flex flex-col lg:flex-row items-center lg:items-center justify-start lg:justify-center gap-3 sm:gap-4 lg:gap-6 min-h-0 overflow-visible">
         {appMode === 'play' ? (
           <>
-            {/* Left Column: Top Player Bar + (EvalBar + Board) + Bottom Player Bar */}
+            {/* Left Column: Online Banners + Top Player Bar + (EvalBar + Board) + Bottom Player Bar */}
             <div className="w-full max-w-[min(100%,620px)] lg:max-w-[min(100%,calc(100dvh-185px),620px)] flex flex-col items-center gap-1.5 sm:gap-2 shrink-0">
+              {/* Interactive Online Draw Offer Banner */}
+              {isOnlineConnected && mp.incomingDrawOffer && liveState.status === 'playing' && (
+                <div className="w-full px-3 py-2 rounded-xl bg-amber-950/75 border border-amber-400/50 flex items-center justify-between gap-2 text-xs shadow-lg animate-fade-in">
+                  <span className="font-bold text-amber-100">
+                    🤝 {mp.opponentName} offered a draw
+                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => mp.respondDrawOffer(true)}
+                      className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer transition-colors"
+                    >
+                      Accept
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => mp.respondDrawOffer(false)}
+                      className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-700/70 text-stone-100 font-bold cursor-pointer transition-colors"
+                    >
+                      Decline
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Interactive Online Rematch Banner */}
+              {isOnlineConnected && mp.incomingRematchOffer && (
+                <div className="w-full px-3 py-2 rounded-xl bg-emerald-950/75 border border-emerald-400/50 flex items-center justify-between gap-2 text-xs shadow-lg animate-fade-in">
+                  <span className="font-bold text-emerald-100">
+                    ⚔️ {mp.opponentName} wants a rematch!
+                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => mp.respondRematch(true)}
+                      className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer transition-colors"
+                    >
+                      Accept
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => mp.respondRematch(false)}
+                      className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-700/70 text-stone-100 font-bold cursor-pointer transition-colors"
+                    >
+                      Decline
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <PlayerBar
                 color={topColor}
                 label={getPlayerLabel(topColor)}
@@ -2075,15 +2347,26 @@ export default function ChessApp({ onBackToHub }) {
                   disabled={
                     isViewingHistory ||
                     liveState.status !== 'playing' ||
-                    (gameMode === 'ai' && liveState.turn !== playerColor)
+                    (gameMode === 'ai' && liveState.turn !== playerColor) ||
+                    (gameMode === 'online' && (!isOnlineConnected || liveState.turn !== playerColor))
                   }
-                  gameMode={gameMode}
+                  gameMode={gameMode === 'online' ? 'ai' : gameMode}
                   playerColor={playerColor}
                   playerRating={playerRating}
                   showGameOverModal={showGameOverModal && !isViewingHistory}
                   onCloseGameOverModal={() => setShowGameOverModal(false)}
                   onOpenGameOverModal={() => setShowGameOverModal(true)}
-                  onNewGame={() => startNewGame()}
+                  onNewGame={() => {
+                    if (gameMode === 'online') {
+                      if (isOnlineConnected) {
+                        mp.sendRematchOffer()
+                        showToast('Rematch request sent!', 'info', '⚔️')
+                      }
+                      setShowGameOverModal(false)
+                      return
+                    }
+                    startNewGame()
+                  }}
                   bestMoveSuggestion={bestMoveSuggestion}
                   showBestMoveArrow={showBestMoveArrow}
                   hintArrow={activeHintArrow}
@@ -2196,6 +2479,25 @@ export default function ChessApp({ onBackToHub }) {
               pieceStyleId={pieceStyleId}
               onChangePieceStyleId={setPieceStyleId}
               onOpenImportExport={(tab) => setImportExportModal({ open: true, tab })}
+              onlineSession={{
+                status: mp.status,
+                roomCode: mp.roomCode,
+                inviteUrl: mp.inviteUrl,
+                playerName: mp.playerName,
+                opponentName: mp.opponentName,
+                pingMs: mp.pingMs,
+                incomingDrawOffer: mp.incomingDrawOffer,
+                drawOfferPending: mp.drawOfferPending,
+                incomingRematchOffer: mp.incomingRematchOffer,
+                rematchPending: mp.rematchPending,
+              }}
+              onOpenOnlineModal={() => setShowOnlineModal(true)}
+              onLeaveOnlineRoom={handleLeaveOnlineRoom}
+              onCopyInviteLink={handleCopyOnlineInviteLink}
+              onRequestRematch={() => {
+                mp.sendRematchOffer()
+                showToast('Rematch request sent!', 'info', '⚔️')
+              }}
             />
           </>
         ) : (
@@ -2357,6 +2659,25 @@ export default function ChessApp({ onBackToHub }) {
       <ShortcutsModal
         isOpen={showShortcutsModal}
         onClose={() => setShowShortcutsModal(false)}
+      />
+
+      <OnlineModal
+        isOpen={showOnlineModal}
+        onClose={() => {
+          setShowOnlineModal(false)
+          mp.clearInviteUrl()
+        }}
+        status={mp.status}
+        roomCode={mp.roomCode}
+        inviteUrl={mp.inviteUrl}
+        error={mp.error}
+        initialInviteCode={mp.initialInviteCode}
+        defaultTimeControlId={timeControlId}
+        onHostRoom={mp.hostRoom}
+        onJoinRoom={mp.joinRoom}
+        onCancelRoom={mp.leaveRoom}
+        onClearError={mp.clearError}
+        onCopySuccess={(msg) => showToast(msg, 'success', '📋')}
       />
 
       <Toast toasts={toasts} onDismiss={dismissToast} />

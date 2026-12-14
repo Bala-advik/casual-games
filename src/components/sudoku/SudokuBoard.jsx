@@ -237,6 +237,7 @@ export function SudokuBoard({
   lastShatteredCells = null,
   shakeCell = null,
   completedWave = null,
+  isDuelActive = false,
 }) {
   const size = puzzleData?.size ?? board?.length ?? 9;
   const mode = puzzleData?.mode ?? 'classic';
@@ -298,14 +299,21 @@ export function SudokuBoard({
   const isLowMoves = mode === 'icebreaker' && typeof movesLeft === 'number' && movesLeft <= 3;
 
   // Explicit responsive board width bounded by both vw and dvh on mobile (< lg) so play fits in 100dvh with zero scroll
-  const boardWidthClass =
-    size === 3
-      ? 'w-[min(calc(100vw-20px),calc(100dvh-240px),340px)] sm:w-[min(calc(100vw-32px),calc(100dvh-296px),340px)] lg:w-[340px]'
+  const boardWidthClass = isDuelActive
+    ? size === 3
+      ? 'w-[min(calc(100vw-20px),calc(100dvh-276px),340px)] sm:w-[min(calc(100vw-32px),calc(100dvh-332px),340px)] lg:w-[340px]'
       : size === 4
-      ? 'w-[min(calc(100vw-20px),calc(100dvh-240px),390px)] sm:w-[min(calc(100vw-32px),calc(100dvh-296px),390px)] lg:w-[390px]'
+      ? 'w-[min(calc(100vw-20px),calc(100dvh-276px),390px)] sm:w-[min(calc(100vw-32px),calc(100dvh-332px),390px)] lg:w-[390px]'
       : size === 6
-      ? 'w-[min(calc(100vw-20px),calc(100dvh-240px),445px)] sm:w-[min(calc(100vw-32px),calc(100dvh-296px),445px)] lg:w-[445px]'
-      : 'w-[min(calc(100vw-20px),calc(100dvh-240px),500px)] sm:w-[min(calc(100vw-32px),calc(100dvh-296px),500px)] lg:w-[500px]';
+      ? 'w-[min(calc(100vw-20px),calc(100dvh-276px),445px)] sm:w-[min(calc(100vw-32px),calc(100dvh-332px),445px)] lg:w-[445px]'
+      : 'w-[min(calc(100vw-20px),calc(100dvh-276px),500px)] sm:w-[min(calc(100vw-32px),calc(100dvh-332px),500px)] lg:w-[500px]'
+    : size === 3
+    ? 'w-[min(calc(100vw-20px),calc(100dvh-240px),340px)] sm:w-[min(calc(100vw-32px),calc(100dvh-296px),340px)] lg:w-[340px]'
+    : size === 4
+    ? 'w-[min(calc(100vw-20px),calc(100dvh-240px),390px)] sm:w-[min(calc(100vw-32px),calc(100dvh-296px),390px)] lg:w-[390px]'
+    : size === 6
+    ? 'w-[min(calc(100vw-20px),calc(100dvh-240px),445px)] sm:w-[min(calc(100vw-32px),calc(100dvh-296px),445px)] lg:w-[445px]'
+    : 'w-[min(calc(100vw-20px),calc(100dvh-240px),500px)] sm:w-[min(calc(100vw-32px),calc(100dvh-296px),500px)] lg:w-[500px]';
 
   // Crisp numeral typography scaled cleanly per grid size
   const digitTextClass =
